@@ -1,4 +1,3 @@
 Meu repositorio local:
-	https://github.com/sobelar-ai/AspNetCoreWebAPI
-
+	https://github.com/sobelar-ai/SmartSchool.git
 
