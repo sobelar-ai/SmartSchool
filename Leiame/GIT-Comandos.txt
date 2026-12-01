@@ -1,3 +1,11 @@
 Meu repositorio local:
 	https://github.com/sobelar-ai/SmartSchool.git
 
+
+Próximos passos (para futuras alterações)
+
+Sempre que você fizer novas modificações no código pelo VS Code e quiser atualizar o GitHub, basta usar a sequência 
+padrão:
+1. git add . (prepara os arquivos modificados)
+2. git commit -m "Descrição do que você alterou" (salva a versão localmente)
+3. git push (envia para o GitHub — como você já usou -u, não precisa mais digitar origin main)

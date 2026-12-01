@@ -8,7 +8,7 @@ using SmartSchool.WebAPI.Data;
 namespace SmartSchool.WebAPI.Migrations
 {
     [DbContext(typeof(SmartContext))]
-    [Migration("20261118230249_init")]
+    [Migration("20261126234529_init")]
     partial class init
     {
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
