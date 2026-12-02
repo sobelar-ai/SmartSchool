@@ -9,3 +9,9 @@ padrão:
 1. git add . (prepara os arquivos modificados)
 2. git commit -m "Descrição do que você alterou" (salva a versão localmente)
 3. git push (envia para o GitHub — como você já usou -u, não precisa mais digitar origin main)
+
+
+CRIANDO MIGRATIONS INICIAL
+	dotnet ef migrations add Inicial
+	dotnet ef database update
+

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using AutoMapper;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.HttpsPolicy;
@@ -31,13 +32,17 @@ namespace SmartSchool.WebAPI
                 context => context.UseSqlite(Configuration.GetConnectionString("DefaultConn"))
             );
 
-            //services.AddSingleton<IRepository, Repository>();
-            //services.AddTransient<IRepository, Repository>(); 
-            services.AddScoped<IRepository, Repository>();
-
+            
             services.AddControllers()
                     .AddNewtonsoftJson(options => options.SerializerSettings.ReferenceLoopHandling = 
                                                           Newtonsoft.Json.ReferenceLoopHandling.Ignore);
+
+
+            services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
+                                                                   
+            //services.AddSingleton<IRepository, Repository>();
+            //services.AddTransient<IRepository, Repository>(); 
+            services.AddScoped<IRepository, Repository>();
 
         }
 
