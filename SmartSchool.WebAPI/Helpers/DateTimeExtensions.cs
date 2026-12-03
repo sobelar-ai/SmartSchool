@@ -1,7 +1,4 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace SmartSchool.WebAPI.Helpers
 {
@@ -9,6 +6,9 @@ namespace SmartSchool.WebAPI.Helpers
     {
         public static int GetCurrentAge(this DateTime dateTime)
         {
+            if (dateTime == DateTime.MinValue || dateTime > DateTime.Today)
+                return 0;
+
             var currentDate = DateTime.Today;
             int age = currentDate.Year - dateTime.Year;
 

@@ -1,27 +1,43 @@
 using System.Collections.Generic;
-using System.Linq;
 using AutoMapper;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using SmartSchool.WebAPI.Data;
-using SmartSchool.WebAPI.Dtos;
 using SmartSchool.WebAPI.Models;
+using SmartSchool.WebAPI.V1.Dtos;
 
-namespace SmartSchool.WebAPI.Controllers
+namespace SmartSchool.WebAPI.V1.Controllers
 {
+    /// <summary>
+    /// versão 1 do controlador de Professores. Esta versão fornece funcionalidades básicas para gerenciar informações de professores.
+    /// </summary>
     [ApiController]
-    [Route("api/[controller]")]
-    public class ProfessorController : ControllerBase
+    [ApiVersion("1.0")]
+    [Route("api/v{version:apiVersion}/[controller]")]
+    
+        public class ProfessorController : ControllerBase
     {
+        /// <summary>
+        /// 
+        /// </summary>
         public IRepository _repo;
+        /// <summary>
+        /// 
+        /// </summary>
         public readonly IMapper _mapper;
-
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="repo"></param>
+        /// <param name="mapper"></param>
         public ProfessorController(IRepository repo, IMapper mapper)
         {
             _repo = repo;
             _mapper = mapper;
         }
-
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <returns></returns>
         [HttpGet]
         public IActionResult Get()
         {
@@ -29,6 +45,10 @@ namespace SmartSchool.WebAPI.Controllers
             return Ok(_mapper.Map<IEnumerable<ProfessorDto>>(professores));
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <returns></returns>
         // GET: api/professor/7
         [HttpGet("getRegister")]
         public IActionResult getRegister()
@@ -54,7 +74,11 @@ namespace SmartSchool.WebAPI.Controllers
             }
             return Ok(professor);
         } */
-
+       /// <summary>
+       /// 
+       /// </summary>
+       /// <param name="model"></param>
+       /// <returns></returns>
         [HttpPost]
         public IActionResult Post(ProfessorRegistroDto model)
         {
@@ -68,7 +92,12 @@ namespace SmartSchool.WebAPI.Controllers
 
                 return Created($"/api/professor/{model.Id}", _mapper.Map<ProfessorDto>(professor));
         }
-
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="model"></param>
+        /// <returns></returns>
         [HttpPut("{id}")]
         public IActionResult Put(int id, ProfessorRegistroDto model)
         {
@@ -86,7 +115,12 @@ namespace SmartSchool.WebAPI.Controllers
             }   
             return Created($"/api/professor/{model.Id}", _mapper.Map<ProfessorDto>(professor));
         }
-
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="model"></param>
+        /// <returns></returns>
         [HttpPatch("{id}")]
         public IActionResult Patch(int id, ProfessorRegistroDto model)
         {
@@ -104,7 +138,11 @@ namespace SmartSchool.WebAPI.Controllers
             }
             return Created($"/api/professor/{model.Id}", _mapper.Map<ProfessorDto>(prof));
         }
-
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
         [HttpDelete("{id}")]
         public IActionResult Delete(int id)
         {

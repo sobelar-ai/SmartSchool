@@ -1,0 +1,185 @@
+using System.Collections.Generic;
+using System.Linq;
+using AutoMapper;
+using Microsoft.AspNetCore.Mvc;
+using SmartSchool.WebAPI.Data;
+using SmartSchool.WebAPI.Models;
+using SmartSchool.WebAPI.V2.Dtos;
+
+namespace SmartSchool.WebAPI.V2.Controllers
+{
+    /// <summary>
+    /// Versão 2 do controlador de Alunos.
+    /// </summary>
+    [ApiController]
+    [ApiVersion("2.0")]
+    [Route("api/v{version:apiVersion}/[controller]")]
+    public class AlunoController : ControllerBase
+    {
+        /// <summary>
+        /// 
+        /// </summary>
+        public readonly IRepository _repo;
+        /// <summary>
+        /// 
+        /// </summary>
+        public readonly IMapper _mapper;
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="repo"></param>
+        /// <param name="mapper"></param>
+        public AlunoController(IRepository repo, IMapper mapper)
+        {
+            _repo = repo;
+            _mapper = mapper;
+        }
+
+        /// <summary>
+        /// Método responsável por retornar todos os meus alunos
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        public IActionResult Get()
+        {
+            var alunos = _repo.GetAllAlunos(true);
+
+            return Ok(_mapper.Map<IEnumerable<AlunoDto>>(alunos));
+        }
+
+        /// <summary>
+        /// Método responsável por retornar apenas 1 Aluno por meio do Código ID
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        [HttpGet("{id}")]
+        public IActionResult GetById(int id)
+        {
+            var aluno = _repo.GetAlunoById(id, false);
+            if (aluno == null) return BadRequest("O Aluno não foi encontrado");
+
+            var alunoDto = _mapper.Map<AlunoDto>(aluno);
+
+            return Ok(alunoDto);
+        }
+
+        /// <summary>
+        /// Método responsável para retornar todos os meus alunos (com filtro opcional)
+        /// </summary>
+        /// <param name="nome"></param>
+        /// <param name="sobrenome"></param>
+        /// <returns></returns>
+        [HttpGet("ByName")]
+        public IActionResult GetByName([FromQuery] string nome, [FromQuery] string sobrenome)
+        {
+            var alunos = _repo.GetAllAlunos(true);
+
+            if (!string.IsNullOrEmpty(nome))
+            {
+                alunos = alunos.Where(a => a.Nome.ToLower().Contains(nome.ToLower())).ToArray();
+            }
+
+            if (!string.IsNullOrEmpty(sobrenome))
+            {
+                alunos = alunos.Where(a => a.Sobrenome.ToLower().Contains(sobrenome.ToLower())).ToArray();
+            }
+
+            return Ok(_mapper.Map<IEnumerable<AlunoDto>>(alunos));
+        }
+
+        /// <summary>
+        /// Método responsável por cadastrar um novo aluno
+        /// </summary>
+        /// <param name="model"></param>
+        /// <returns></returns>
+        [HttpPost]
+        public IActionResult Post(AlunoRegistroDto model)
+        {
+            var aluno = _mapper.Map<Aluno>(model);
+
+            _repo.Add(aluno);
+            if (!_repo.SaveChanges())
+            {
+                return BadRequest("Aluno não cadastrado");
+            }
+
+            return Created($"/api/v2/aluno/{aluno.Id}", _mapper.Map<AlunoDto>(aluno));
+        }
+
+        /// <summary>
+        /// Método responsável por atualizar todos os dados de um aluno
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="model"></param>
+        /// <returns></returns>
+        [HttpPut("{id}")]
+        public IActionResult Put(int id, AlunoRegistroDto model)
+        {
+            var aluno = _repo.GetAlunoById(id, false);
+            if (aluno == null)
+            {
+                return BadRequest("Aluno não encontrado");
+            }
+
+            _mapper.Map(model, aluno);
+
+            _repo.Update(aluno);
+            if (!_repo.SaveChanges())
+            {
+                return BadRequest("Aluno não atualizado");
+            }
+
+            return Created($"/api/v2/aluno/{aluno.Id}", _mapper.Map<AlunoDto>(aluno));
+        }
+
+        /// <summary>
+        /// Método responsável por atualizar parcialmente os dados de um aluno
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="model"></param>
+        /// <returns></returns>
+        [HttpPatch("{id}")]
+        public IActionResult Patch(int id, AlunoRegistroDto model)
+        {
+            var aluno = _repo.GetAlunoById(id, false);
+            if (aluno == null)
+            {
+                return BadRequest("Aluno não encontrado");
+            }
+
+            _mapper.Map(model, aluno);
+
+            _repo.Update(aluno);
+            if (!_repo.SaveChanges())
+            {
+                return BadRequest("Aluno não atualizado");
+            }
+
+            return Created($"/api/v2/aluno/{aluno.Id}", _mapper.Map<AlunoDto>(aluno));
+        }
+
+        /// <summary>
+        /// Método responsável por excluir um aluno
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        [HttpDelete("{id}")]
+        public IActionResult Delete(int id)
+        {
+            var aluno = _repo.GetAlunoById(id, false);
+            if (aluno == null)
+            {
+                return BadRequest("Aluno não encontrado");
+            }
+
+            _repo.Delete(aluno);
+            if (!_repo.SaveChanges())
+            {
+                return BadRequest("Aluno não excluído");
+            }
+
+            return Ok("Aluno excluído com sucesso");
+        }
+    }
+}
