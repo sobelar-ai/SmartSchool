@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
+using SmartSchool.WebAPI.Helpers;
 using SmartSchool.WebAPI.Models;
 
 namespace SmartSchool.WebAPI.Data
@@ -51,7 +52,53 @@ namespace SmartSchool.WebAPI.Data
 
             return query.ToArray();
         }
+         public async Task<PageList<Aluno>> GetAllAlunosAsync(PageParams pageParams,
+                                             bool includeProfessor = false)
+        {
+            IQueryable<Aluno> query = _context.Alunos;
 
+            if (includeProfessor)
+            {
+                query = query.Include(a => a.AlunosDisciplinas)
+                             .ThenInclude(ad => ad.Disciplina)
+                             .ThenInclude(d => d.Professor);
+            }   
+
+            query = query.AsNoTracking().OrderBy(a => a.Id);
+
+            if (!string.IsNullOrEmpty(pageParams.Nome))
+            {
+                query = query.Where(aluno => aluno.Nome
+                                                  .ToUpper()
+                                                  .Contains(pageParams.Nome.ToUpper()) ||
+                                             aluno.Sobrenome
+                                                  .ToUpper()
+                                                  .Contains(pageParams.Nome.ToUpper()));
+            }
+            if (pageParams.Matricula > 0)
+            {
+                query = query.Where(aluno => aluno.Matricula == pageParams.Matricula);
+            }
+          
+           if (!string.IsNullOrEmpty(pageParams.Ativo))
+                {
+                    bool isAtivo = pageParams.Ativo.ToLower() == "true" || pageParams.Ativo == "1";
+                    query = query.Where(aluno => aluno.Ativo == isAtivo);
+                }
+            // 2. Ordenação dinâmica
+                query = pageParams.OrderBy?.ToLower() switch
+                {
+                    "nome" => query.OrderBy(a => a.Nome),
+                    "nome_desc" => query.OrderByDescending(a => a.Nome),
+                    "matricula" => query.OrderBy(a => a.Matricula),
+                    "matricula_desc" => query.OrderByDescending(a => a.Matricula),
+                    "id_desc" => query.OrderByDescending(a => a.Id),
+                    _ => query.OrderBy(a => a.Id) // Padrão caso não informe ou digite algo inválido
+                };
+
+
+            return await PageList<Aluno>.CreateAsync(query, pageParams.PageNumber, pageParams.PageSize);
+        }
         public Aluno[] GetAllAlunosByDisciplina(int disciplinaId, bool includeProfessor = false)
         {
             IQueryable<Aluno> query = _context.Alunos;
