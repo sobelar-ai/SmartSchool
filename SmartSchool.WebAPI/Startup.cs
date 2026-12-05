@@ -1,21 +1,15 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using System.Reflection;
-using System.Threading.Tasks;
 using AutoMapper;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.HttpsPolicy;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ApiExplorer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 using Microsoft.OpenApi.Models;
 using SmartSchool.WebAPI.Data;
 
@@ -75,6 +69,23 @@ namespace SmartSchool.WebAPI
 
             services.AddSwaggerGen(options =>
             {
+                options.OrderActionsBy(apiDesc =>
+    {
+        var controller = apiDesc.ActionDescriptor.RouteValues["controller"];
+        
+        var ordemVerbo = apiDesc.HttpMethod switch
+        {
+            "GET" => "1",
+            "POST" => "2",
+            "PUT" => "3",
+            "PATCH" => "4",
+            "DELETE" => "5",
+            _ => "6"
+        };
+
+        return $"{controller}_{ordemVerbo}_{apiDesc.RelativePath}";
+    });
+
                 foreach (var description in apiProviderDescription.ApiVersionDescriptions)
                 {
                     options.SwaggerDoc(description.GroupName, new OpenApiInfo()
@@ -124,6 +135,8 @@ namespace SmartSchool.WebAPI
 
             app.UseRouting();
 
+            app.UseStaticFiles(); // <-- OBRIGATÓRIO para o .NET conseguir ler a pasta wwwroot!
+
             app.UseSwagger();
 
             app.UseSwaggerUI(options =>
@@ -133,7 +146,9 @@ namespace SmartSchool.WebAPI
                     options.SwaggerEndpoint($"/swagger/{description.GroupName}/swagger.json", 
                                             description.GroupName.ToUpperInvariant());
                 }   
-             
+           // Ordena nativamente por método HTTP (DELETE, GET, PATCH, POST, PUT) sem quebrar a página
+            options.InjectJavascript("/swagger-custom.js"); // <-- Carrega o seu arquivo JS
+
                 options.RoutePrefix = ""; // Faz o Swagger abrir direto em http://localhost:5000
             });
 
