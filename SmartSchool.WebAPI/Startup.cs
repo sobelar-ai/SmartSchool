@@ -37,7 +37,7 @@ namespace SmartSchool.WebAPI
         public void ConfigureServices(IServiceCollection services)
         {
             services.AddDbContext<SmartContext>(
-                context => context.UseSqlite(Configuration.GetConnectionString("DefaultConn"))
+                context => context.UseMySql(Configuration.GetConnectionString("MySqlConnection"))
             );
 
             
@@ -122,10 +122,15 @@ namespace SmartSchool.WebAPI
         /// <param name="app"></param>
         /// <param name="env"></param>
         /// <param name="apiProviderDescription"></param>
+         /// <param name="context"></param>
         public void Configure(IApplicationBuilder app, 
                               IWebHostEnvironment env,
-                              IApiVersionDescriptionProvider apiProviderDescription)
+                              IApiVersionDescriptionProvider apiProviderDescription,
+                              SmartContext context)
         {
+
+            context.Database.Migrate(); // <-- Cria/atualiza as tabelas no MySQL
+
             if (env.IsDevelopment())
             {
                 app.UseDeveloperExceptionPage();
