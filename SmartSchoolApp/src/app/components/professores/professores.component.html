@@ -1,0 +1,102 @@
+<div class="row">
+  @if (professorSelecionado(); as professor) {
+    <div class="col-md-6 mx-auto">
+      <app-titulo [titulo]="professor.id === 0 ? 'Novo Professor' : 'Cód. Professor: ' + professor.id">
+        <button class="btn btn-sm btn-outline-danger" (click)="voltar()">Fechar</button>
+      </app-titulo>
+
+      <form [formGroup]="professorForm" (ngSubmit)="salvarProfessor()" class="card p-4 shadow-sm">
+        @if (professor.id !== 0) {
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Registro</label>
+            <div class="form-control-plaintext bg-light px-3 py-2 rounded border text-muted">
+              {{ professor.registro }}
+            </div>
+          </div>
+        }
+
+        <div class="mb-3">
+          <label class="form-label">Nome</label>
+          <input type="text" formControlName="nome" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Sobrenome</label>
+          <input type="text" formControlName="sobrenome" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Telefone</label>
+          <input type="text" formControlName="telefone" class="form-control" />
+        </div>
+
+        <div class="d-grid">
+          <button type="submit" class="btn btn-success" [disabled]="professorForm.invalid || carregando()">
+            @if (carregando()) {
+              <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+              Salvando...
+            } @else {
+              Salvar
+            }
+          </button>
+        </div>
+      </form>
+    </div>
+  } @else {
+    <div class="col-12">
+      <app-titulo [titulo]="titulo">
+        <button class="btn btn-sm btn-success" (click)="professorNovo()">Cadastrar Professor</button>
+      </app-titulo>
+
+      @if (carregando()) {
+        <div class="d-flex flex-column align-items-center justify-content-center my-5">
+          <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+            <span class="visually-hidden">Carregando...</span>
+          </div>
+          <span class="mt-2 text-muted">Carregando professores...</span>
+        </div>
+      } @else {
+        <table class="table table-hover align-middle shadow-sm">
+          <thead class="table-light">
+            <tr>
+              <th>Visualizar</th>
+              <th>#</th>
+              <th>Registro</th>
+              <th>Nome</th>
+              <th>Sobrenome</th>
+              <th>Telefone</th>
+              <th>Opções</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (professor of professores(); track professor.id) {
+              <tr>
+                <td>
+                  <button class="btn btn-sm btn-outline-warning" (click)="professorSelect(professor)">
+                    Detalhe
+                  </button>
+                </td>
+                <td>{{ professor.id }}</td>
+                <td>{{ professor.registro }}</td>
+                <td>{{ professor.nome }}</td>
+                <td>{{ professor.sobrenome }}</td>
+                <td>{{ professor.telefone }}</td>
+                <td>
+                  <button class="btn btn-sm btn-outline-danger" (click)="deletarProfessor(professor.id)">
+                    Excluir
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7" class="text-center text-muted py-4">
+                  Nenhum professor encontrado.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+  }
+</div>

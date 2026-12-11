@@ -93,19 +93,26 @@ namespace SmartSchool.WebAPI.V2.Controllers
         /// </summary>
         /// <param name="model"></param>
         /// <returns></returns>
-        [HttpPost]
-        public IActionResult Post(AlunoRegistroDto model)
-        {
-            var aluno = _mapper.Map<Aluno>(model);
+       public IActionResult Post(AlunoRegistroDto model)
+    {
+        var aluno = _mapper.Map<Aluno>(model);
 
-            _repo.Add(aluno);
-            if (!_repo.SaveChanges())
+        _repo.Add(aluno);
+        if (_repo.SaveChanges())
+        {
+            // Se nenhuma matrícula foi informada (0), assume o mesmo número do Id gerado
+            if (aluno.Matricula == 0)
             {
-                return BadRequest("Aluno não cadastrado");
+                aluno.Matricula = aluno.Id;
+                _repo.Update(aluno);
+                _repo.SaveChanges();
             }
 
-            return Created($"/api/v2/aluno/{aluno.Id}", _mapper.Map<AlunoDto>(aluno));
+            return Created($"/api/v1/aluno/{model.Id}", _mapper.Map<AlunoDto>(aluno));
         }
+
+    return BadRequest("Aluno não cadastrado");
+    }
 
         /// <summary>
         /// Método responsável por atualizar todos os dados de um aluno

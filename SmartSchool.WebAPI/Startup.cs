@@ -40,7 +40,8 @@ namespace SmartSchool.WebAPI
                 context => context.UseMySql(Configuration.GetConnectionString("MySqlConnection"))
             );
 
-            
+            services.AddCors(); // <-- Adicione aqui
+
             services.AddControllers()
                     .AddNewtonsoftJson(options => options.SerializerSettings.ReferenceLoopHandling = 
                                                           Newtonsoft.Json.ReferenceLoopHandling.Ignore);
@@ -139,6 +140,8 @@ namespace SmartSchool.WebAPI
             // app.UseHttpsRedirection();
 
             app.UseRouting();
+
+            app.UseCors(x => x.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader());
 
             app.UseStaticFiles(); // <-- OBRIGATÓRIO para o .NET conseguir ler a pasta wwwroot!
 

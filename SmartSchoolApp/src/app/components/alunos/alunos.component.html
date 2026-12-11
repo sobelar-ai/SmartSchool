@@ -1,0 +1,109 @@
+<div class="row">
+  @if (alunoSelecionado(); as aluno) {
+    <div class="col-md-6 mx-auto">
+      <app-titulo [titulo]="aluno.id === 0 ? 'Novo Aluno' : 'Cód. Aluno: ' + aluno.id">
+        <button class="btn btn-sm btn-outline-danger" (click)="voltar()">Fechar</button>
+      </app-titulo>
+
+      <form [formGroup]="alunoForm" (ngSubmit)="salvarAluno()" class="card p-4 shadow-sm">
+        <div class="mb-3">
+          <label class="form-label">Nome</label>
+          <input type="text" formControlName="nome" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Sobrenome</label>
+          <input type="text" formControlName="sobrenome" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Telefone</label>
+          <input type="text" formControlName="telefone" class="form-control" />
+        </div>
+
+         @if (aluno.id !== 0) {
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Matrícula</label>
+            <div class="form-control-plaintext bg-light px-3 py-2 rounded border text-muted">
+              {{ aluno.matricula }}
+            </div>
+          </div>
+        }
+
+        <div class="mb-3">
+          <label class="form-label">Data de Nascimento</label>
+          <input type="date" formControlName="dataNasc" class="form-control" />
+        </div>
+
+        <div class="d-grid">
+          <button type="submit" class="btn btn-success" [disabled]="alunoForm.invalid || carregando()">
+            @if (carregando()) {
+              <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+              Salvando...
+            } @else {
+              Salvar
+            }
+          </button>
+        </div>
+      </form>
+    </div>
+  } @else {
+    <div class="col-12">
+      <app-titulo [titulo]="titulo">
+        <button class="btn btn-sm btn-success" (click)="alunoNovo()">Cadastrar Aluno</button>
+      </app-titulo>
+
+      @if (carregando()) {
+        <div class="d-flex flex-column align-items-center justify-content-center my-5">
+          <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+            <span class="visually-hidden">Carregando...</span>
+          </div>
+          <span class="mt-2 text-muted">Carregando alunos...</span>
+        </div>
+      } @else {
+        <table class="table table-hover align-middle shadow-sm">
+          <thead class="table-light">
+            <tr>
+              <th>Visualizar</th>
+              <th>#</th>
+              <th>Nome</th>
+              <th>Sobrenome</th>
+              <th>Telefone</th>
+              <th>Data de Nascimento</th>
+              <th>Idade</th>
+              <th>Opções</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (aluno of alunos(); track aluno.id) {
+              <tr>
+                <td>
+                  <button class="btn btn-sm btn-outline-warning" (click)="alunoSelect(aluno)">
+                    Detalhe
+                  </button>
+                </td>
+                <td>{{ aluno.id }}</td>
+                <td>{{ aluno.nome }}</td>
+                <td>{{ aluno.sobrenome }}</td>
+                <td>{{ aluno.telefone }}</td>
+                <td>{{ aluno.dataNasc | date:'dd/MM/yyyy' }}</td>
+                <td>{{ aluno.idade }} anos</td>
+                <td>
+                  <button class="btn btn-sm btn-outline-danger" (click)="deletarAluno(aluno.id)">
+                    Excluir
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="8" class="text-center text-muted py-4">
+                  Nenhum aluno encontrado.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+  }
+</div>
