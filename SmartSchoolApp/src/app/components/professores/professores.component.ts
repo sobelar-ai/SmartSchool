@@ -1,27 +1,30 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ToastrService } from 'ngx-toastr';
-import { finalize } from 'rxjs';
-import { TituloComponent } from '../shared/titulo/titulo.component';
-import { ProfessorService } from '../../services/professor.service';
 import { Professor } from '../../models/professor';
+import { ProfessorService } from '../../services/professor.service';
+import { TituloComponent } from '../shared/titulo/titulo.component';
 
 @Component({
   selector: 'app-professores',
-  imports: [TituloComponent, ReactiveFormsModule],
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule, TituloComponent],
   templateUrl: './professores.component.html',
   styleUrl: './professores.component.css'
 })
 export class ProfessoresComponent implements OnInit {
   private fb = inject(FormBuilder);
   private professorService = inject(ProfessorService);
-  private toastr = inject(ToastrService);
 
-  titulo = 'Professores';
-  professores = signal<Professor[]>([]);
-  professorSelecionado = signal<Professor | null>(null);
-  carregando = signal<boolean>(false);
-  professorForm!: FormGroup;
+  public titulo = 'Professores';
+  
+  // Signals usados no seu HTML
+  public professores = signal<Professor[]>([]);
+  public professorSelecionado = signal<Professor | null>(null);
+  public carregando = signal<boolean>(false);
+
+  public professorForm!: FormGroup;
+  public modo = 'post';
 
   ngOnInit(): void {
     this.criarForm();
@@ -31,91 +34,86 @@ export class ProfessoresComponent implements OnInit {
   criarForm(): void {
     this.professorForm = this.fb.group({
       id:[0],
-      registro:[0],
+      registro: [0],
       nome: ['', Validators.required],
       sobrenome: ['', Validators.required],
-      telefone: [''],
-      ativo: [true]
+      telefone: ['']
     });
   }
 
   carregarProfessores(): void {
     this.carregando.set(true);
-
-    this.professorService.getAll()
-      .pipe(finalize(() => this.carregando.set(false)))
-      .subscribe({
-        next: (dados) => this.professores.set(dados),
-        error: (erro) => {
-          console.error(erro);
-          this.toastr.error('Não foi possível carregar os professores.');
-        }
-      });
-  }
-
-  professorSelect(professor: Professor): void {
-    this.professorSelecionado.set(professor);
-    this.professorForm.patchValue(professor);
-  }
-
-  professorNovo(): void {
-    const novo: Professor = { id: 0, registro: 0, nome: '', sobrenome: '', telefone: '', ativo: true };
-    this.professorSelecionado.set(novo);
-    this.professorForm.reset(novo);
-  }
-
-  voltar(): void {
-    this.professorSelecionado.set(null);
+    this.professorService.getAll().subscribe({
+      next: (lista: Professor[]) => {
+        this.professores.set(lista);
+        this.carregando.set(false);
+      },
+      error: (erro: any) => {
+        console.error('Erro ao carregar professores:', erro);
+        this.carregando.set(false);
+      }
+    });
   }
 
   salvarProfessor(): void {
     if (this.professorForm.invalid) return;
 
     this.carregando.set(true);
-    const formValues = this.professorForm.value;
+    const professor: Professor = this.professorForm.value;
 
-    const professorParaEnviar = {
-      id: Number(formValues.id),
-      registro: Number(formValues.registro) || 0,
-      nome: formValues.nome,
-      sobrenome: formValues.sobrenome,
-      telefone: formValues.telefone,
-      ativo: formValues.ativo ?? true
-    };
-
-    const operacao = professorParaEnviar.id === 0
-      ? this.professorService.post(professorParaEnviar as Professor)
-      : this.professorService.put(professorParaEnviar as Professor);
-
-    operacao
-      .pipe(finalize(() => this.carregando.set(false)))
-      .subscribe({
+    if (this.modo === 'post') {
+      this.professorService.post(professor).subscribe({
         next: () => {
-          this.toastr.success('Professor salvo com sucesso!');
           this.carregarProfessores();
           this.voltar();
         },
-        error: (erro) => {
-          console.error('Erro detalhado da API:', erro.error);
-          this.toastr.error('Erro ao salvar professor.');
+        error: (erro: any) => {
+          console.error('Erro ao cadastrar professor:', erro);
+          this.carregando.set(false);
         }
       });
+    } else {
+      this.professorService.put(professor).subscribe({
+        next: () => {
+          this.carregarProfessores();
+          this.voltar();
+        },
+        error: (erro: any) => {
+          console.error('Erro ao atualizar professor:', erro);
+          this.carregando.set(false);
+        }
+      });
+    }
+  }
+
+  professorSelect(professor: Professor): void {
+    this.modo = 'put';
+    this.professorSelecionado.set(professor);
+    this.professorForm.patchValue(professor);
+  }
+
+  professorNovo(): void {
+    this.modo = 'post';
+    // Define id: 0 para ativar a condição @if (professor.id === 0) no seu HTML
+    const novoProf = { id: 0, registro: 0, nome: '', sobrenome: '', telefone: '' } as Professor;
+    this.professorSelecionado.set(novoProf);
+    this.professorForm.reset(novoProf);
   }
 
   deletarProfessor(id: number): void {
     this.carregando.set(true);
+    this.professorService.delete(id).subscribe({
+      next: () => {
+        this.carregarProfessores();
+      },
+      error: (erro: any) => {
+        console.error('Erro ao excluir professor:', erro);
+        this.carregando.set(false);
+      }
+    });
+  }
 
-    this.professorService.delete(id)
-      .pipe(finalize(() => this.carregando.set(false)))
-      .subscribe({
-        next: () => {
-          this.toastr.success('Professor excluído!');
-          this.carregarProfessores();
-        },
-        error: (erro) => {
-          console.error(erro);
-          this.toastr.error('Erro ao excluir professor.');
-        }
-      });
+  voltar(): void {
+    this.professorSelecionado.set(null);
   }
 }
