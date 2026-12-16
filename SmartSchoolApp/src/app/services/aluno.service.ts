@@ -18,6 +18,9 @@ export class AlunoService {
   getById(id: number): Observable<Aluno> {
     return this.http.get<Aluno>(`${this.baseUrl}/${id}`);
   }
+  getByProfessorId(professorId: number): Observable<Aluno[]> {
+    return this.http.get<Aluno[]>(`${this.baseUrl}/byprofessor/${professorId}`);
+  }
 
   post(aluno: Aluno): Observable<Aluno> {
     return this.http.post<Aluno>(this.baseUrl, aluno);

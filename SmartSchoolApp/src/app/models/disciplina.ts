@@ -1,11 +1,10 @@
-export class Disciplina {
-  constructor() {
-    this.id = 0;
-    this.nome = '';
-    this.professorId = 0;
-  }
+import { Professor } from './professor';
 
-  id: number;
-  nome: string;
-  professorId: number;
+export class Disciplina {
+  id: number = 0;
+  nome: string = '';
+  cargaHoraria: number = 0;
+  professorId: number = 0;
+  professor?: Professor;
+  cursoId: number = 1;
 }

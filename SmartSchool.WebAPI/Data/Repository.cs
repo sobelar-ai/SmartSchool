@@ -182,5 +182,36 @@ namespace SmartSchool.WebAPI.Data
 
             return query.FirstOrDefault();
         }
+
+        public Disciplina[] GetAllDisciplinas(bool includeProfessor = false)
+        {
+            IQueryable<Disciplina> query = _context.Disciplinas;
+
+            if (includeProfessor)
+            {
+                query = query.Include(d => d.Professor);
+            }
+
+            query = query.AsNoTracking().OrderBy(d => d.Id);
+
+            return query.ToArray();
+        }
+
+        public Disciplina GetDisciplinaById(int disciplinaId, bool includeProfessor = false)
+        {
+            IQueryable<Disciplina> query = _context.Disciplinas;
+
+            if (includeProfessor)
+            {
+                query = query.Include(d => d.Professor);
+            }
+
+            query = query.AsNoTracking()
+                         .OrderBy(d => d.Id)
+                         .Where(d => d.Id == disciplinaId);
+
+            return query.FirstOrDefault();
+        }
+
     }
 }

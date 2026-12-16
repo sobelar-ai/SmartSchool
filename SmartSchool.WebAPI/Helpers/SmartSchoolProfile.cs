@@ -24,7 +24,13 @@ namespace SmartSchool.WebAPI.Helpers
                 .ForMember(dest => dest.Id, opt => opt.Ignore());
 
             CreateMap<Professor, V1.Dtos.ProfessorDto>().ReverseMap();
+            CreateMap<Professor, V1.Dtos.ProfessorRegistroDto>();
             CreateMap<V1.Dtos.ProfessorRegistroDto, Professor>()
+                .ForMember(dest => dest.Id, opt => opt.Ignore());
+
+            CreateMap<Disciplina, V1.Dtos.DisciplinaDto>().ReverseMap();
+            CreateMap<Disciplina, V1.Dtos.DisciplinaRegistroDto>();
+            CreateMap<V1.Dtos.DisciplinaRegistroDto, Disciplina>()
                 .ForMember(dest => dest.Id, opt => opt.Ignore());
 
             // Mapeamentos V2
@@ -37,6 +43,16 @@ namespace SmartSchool.WebAPI.Helpers
             
             CreateMap<Aluno, V2.Dtos.AlunoRegistroDto>();
             CreateMap<V2.Dtos.AlunoRegistroDto, Aluno>()
+                .ForMember(dest => dest.Id, opt => opt.Ignore());
+
+            CreateMap<Professor, V2.Dtos.ProfessorDto>().ReverseMap();
+            CreateMap<Professor, V2.Dtos.ProfessorRegistroDto>();
+            CreateMap<V2.Dtos.ProfessorRegistroDto, Professor>()
+                .ForMember(dest => dest.Id, opt => opt.Ignore());
+
+            CreateMap<Disciplina, V2.Dtos.DisciplinaDto>().ReverseMap();
+            CreateMap<Disciplina, V2.Dtos.DisciplinaRegistroDto>();
+            CreateMap<V2.Dtos.DisciplinaRegistroDto, Disciplina>()
                 .ForMember(dest => dest.Id, opt => opt.Ignore());
         }
     }

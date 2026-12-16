@@ -1,0 +1,102 @@
+<div class="row">
+  @if (disciplinaSelecionada(); as disciplina) {
+    <div class="col-md-6 mx-auto">
+      <app-titulo [titulo]="disciplina.id === 0 ? 'Nova Disciplina' : 'Cód. Disciplina: ' + disciplina.id">
+        <button class="btn btn-sm btn-outline-danger" (click)="voltar()">Fechar</button>
+      </app-titulo>
+
+      <form [formGroup]="disciplinaForm" (ngSubmit)="salvarDisciplina()" class="card p-4 shadow-sm">
+        <div class="mb-3">
+          <label class="form-label">Nome da Disciplina</label>
+          <input type="text" formControlName="nome" class="form-control" placeholder="Ex: Matemática" />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Carga Horária (horas)</label>
+          <input type="number" formControlName="cargaHoraria" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Professor Responsável</label>
+          <select formControlName="professorId" class="form-select">
+            <option [ngValue]="0" disabled>Selecione um professor...</option>
+            @for (prof of professores(); track prof.id) {
+              <option [ngValue]="prof.id">{{ prof.nome }} {{ prof.sobrenome }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="d-grid">
+          <button type="submit" class="btn btn-success" [disabled]="disciplinaForm.invalid || carregando()">
+            @if (carregando()) {
+              <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+              Salvando...
+            } @else {
+              Salvar
+            }
+          </button>
+        </div>
+      </form>
+    </div>
+  } @else {
+    <div class="col-12">
+      <app-titulo [titulo]="titulo">
+        <button class="btn btn-sm btn-success" (click)="disciplinaNova()">Cadastrar Disciplina</button>
+      </app-titulo>
+
+      @if (carregando()) {
+        <div class="d-flex flex-column align-items-center justify-content-center my-5">
+          <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+            <span class="visually-hidden">Carregando...</span>
+          </div>
+          <span class="mt-2 text-muted">Carregando disciplinas...</span>
+        </div>
+      } @else {
+        <table class="table table-hover align-middle shadow-sm">
+          <thead class="table-light">
+            <tr>
+              <th>Visualizar</th>
+              <th>#</th>
+              <th>Nome</th>
+              <th>Carga Horária</th>
+              <th>Professor</th>
+              <th>Opções</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (disciplina of disciplinas(); track disciplina.id) {
+              <tr>
+                <td>
+                  <button class="btn btn-sm btn-outline-warning" (click)="disciplinaSelect(disciplina)">
+                    Detalhe
+                  </button>
+                </td>
+                <td>{{ disciplina.id }}</td>
+                <td>{{ disciplina.nome }}</td>
+                <td>{{ disciplina.cargaHoraria }}h</td>
+                <td>
+                  @if (disciplina.professor) {
+                    {{ disciplina.professor.nome }} {{ disciplina.professor.sobrenome }}
+                  } @else {
+                    <span class="text-muted">Cód. {{ disciplina.professorId }}</span>
+                  }
+                </td>
+                <td>
+                  <button class="btn btn-sm btn-outline-danger" (click)="deletarDisciplina(disciplina.id)">
+                    Excluir
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" class="text-center text-muted py-4">
+                  Nenhuma disciplina encontrada.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+  }
+</div>

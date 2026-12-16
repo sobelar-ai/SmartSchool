@@ -1,3 +1,4 @@
+import { Disciplina } from './disciplina';
 export interface Professor {
   id: number;
   registro?: number;
@@ -5,4 +6,5 @@ export interface Professor {
   sobrenome?: string;
   telefone?: string;
   ativo?: boolean;
+  disciplinas?: Disciplina[];
 }

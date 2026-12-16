@@ -94,6 +94,22 @@ namespace SmartSchool.WebAPI.V1.Controllers
             return Ok(_mapper.Map<IEnumerable<AlunoDto>>(alunos));
         }
 
+                /// <summary>
+        /// Método responsável por retornar todos os alunos de um professor específico
+        /// </summary>
+        /// <param name="professorId"></param>
+        /// <returns></returns>
+        [HttpGet("byprofessor/{professorId}")]
+        public IActionResult GetByProfessorId(int professorId)
+        {
+            var alunos = _repo.GetAllAlunos(true)
+                .Where(a => a.AlunosDisciplinas != null && 
+                            a.AlunosDisciplinas.Any(ad => ad.Disciplina != null && ad.Disciplina.ProfessorId == professorId));
+
+            return Ok(_mapper.Map<IEnumerable<AlunoDto>>(alunos));
+        }
+
+
         /// <summary>
         /// Método responsável por cadastrar um novo aluno
         /// </summary>

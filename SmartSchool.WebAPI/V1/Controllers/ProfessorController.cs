@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using AutoMapper;
 using Microsoft.AspNetCore.Mvc;
 using SmartSchool.WebAPI.Data;
@@ -58,40 +59,47 @@ namespace SmartSchool.WebAPI.V1.Controllers
             
         }
 
-       /*  // GET: api/professor/ByName?nome=Silvio
-        [HttpGet("ByName")]
-        public IActionResult GetByName(string nome)
+        /// <summary>
+        /// Método responsável por retornar todos os professores de um aluno específico
+        /// </summary>
+        /// <param name="alunoId"></param>
+        /// <returns></returns>
+        [HttpGet("byaluno/{alunoId}")]
+        public IActionResult GetByAlunoId(int alunoId)
         {
-            if (string.IsNullOrWhiteSpace(nome))
-            {
-                return BadRequest("O parâmetro 'nome' é obrigatório.");
-            }
+            var professores = _repo.GetAllProfessores(true)
+                .Where(p => p.Disciplinas != null && 
+                            p.Disciplinas.Any(d => d.AlunosDisciplinas != null && 
+                                                   d.AlunosDisciplinas.Any(ad => ad.AlunoId == alunoId)));
 
-            var professor = _repo.GetAllProfessores(false).FirstOrDefault(a => a.Nome.Contains(nome));
-            if (professor == null)
-            {
-                return NotFound("Professor não encontrado");
-            }
-            return Ok(professor);
-        } */
+            return Ok(_mapper.Map<IEnumerable<ProfessorDto>>(professores));
+        }
+
        /// <summary>
        /// 
        /// </summary>
        /// <param name="model"></param>
        /// <returns></returns>
-        [HttpPost]
-        public IActionResult Post(ProfessorRegistroDto model)
-        {
-            var professor = _mapper.Map<Professor>(model);
-        
-            _repo.Add(professor);
-        if (!_repo.SaveChanges())
-            {
-                return BadRequest("Professor não cadastrado");
-            }   
+       [HttpPost]
+    public IActionResult Post(ProfessorRegistroDto model)
+{
+    var professor = _mapper.Map<Professor>(model);
 
-                return Created($"/api/professor/{model.Id}", _mapper.Map<ProfessorDto>(professor));
-        }
+    // Busca os professores existentes para calcular o próximo Registro
+    var professores = _repo.GetAllProfessores(false);
+    professor.Registro = (professores != null && professores.Any())
+        ? professores.Max(p => p.Registro) + 1
+        : 1;
+
+    _repo.Add(professor);
+    if (!_repo.SaveChanges())
+    {
+        return BadRequest("Professor não cadastrado");
+    }
+
+    return Created($"/api/professor/{professor.Id}", _mapper.Map<ProfessorDto>(professor));
+}
+
         /// <summary>
         /// 
         /// </summary>
@@ -99,22 +107,26 @@ namespace SmartSchool.WebAPI.V1.Controllers
         /// <param name="model"></param>
         /// <returns></returns>
         [HttpPut("{id}")]
-        public IActionResult Put(int id, ProfessorRegistroDto model)
-        {
-            var professor = _repo.GetProfessorById(id, false);
-            if (professor== null)
-            {
-                return BadRequest("Professor não encontrado");
-            }
+public IActionResult Put(int id, ProfessorRegistroDto model)
+{
+    var professor = _repo.GetProfessorById(id, false);
+    if (professor == null)
+    {
+        return BadRequest("Professor não encontrado");
+    }
 
-            _mapper.Map(model, professor);
-            _repo.Update(professor);
-            if (!_repo.SaveChanges())
-            {
-                return BadRequest("Professor não atualizado");
-            }   
-            return Created($"/api/professor/{model.Id}", _mapper.Map<ProfessorDto>(professor));
-        }
+    var registroAtual = professor.Registro; // 👈 Preserva o registro atual
+    _mapper.Map(model, professor);
+    professor.Registro = registroAtual;
+
+    _repo.Update(professor);
+    if (!_repo.SaveChanges())
+    {
+        return BadRequest("Professor não atualizado");
+    }
+    return Created($"/api/professor/{professor.Id}", _mapper.Map<ProfessorDto>(professor));
+}
+
         /// <summary>
         /// 
         /// </summary>

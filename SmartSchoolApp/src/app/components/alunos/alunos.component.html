@@ -89,10 +89,16 @@
                 <td>{{ aluno.dataNasc | date:'dd/MM/yyyy' }}</td>
                 <td>{{ aluno.idade }} anos</td>
                 <td>
-                  <button class="btn btn-sm btn-outline-danger" (click)="deletarAluno(aluno.id)">
-                    Excluir
+                <div class="btn-group">
+                  <button class="btn btn-sm btn-outline-primary" (click)="professoresAluno(aluno.id)">
+                    Professores
                   </button>
-                </td>
+                  <button class="btn btn-sm btn-outline-danger" (click)="deletarAluno(aluno.id)">
+                    Desativar
+                  </button>
+                </div>
+              </td>
+
               </tr>
             } @empty {
               <tr>
@@ -107,3 +113,62 @@
     </div>
   }
 </div>
+@if (modalProfessoresAberto()) {
+  <div class="modal-backdrop fade show"></div>
+  <div class="modal fade show d-block" tabindex="-1" role="dialog" (click)="fecharModalProfessores()">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document" (click)="$event.stopPropagation()">
+      <div class="modal-content shadow">
+        <div class="modal-header bg-light">
+          <h5 class="modal-title">Professores do Aluno</h5>
+          <button type="button" class="btn-close" aria-label="Fechar" (click)="fecharModalProfessores()"></button>
+        </div>
+
+        <div class="modal-body">
+          @if (carregandoProfessores()) {
+            <div class="text-center my-4">
+              <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Carregando...</span>
+              </div>
+            </div>
+          } @else {
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>#</th>
+                  <th>Nome</th>
+                  <th>Disciplinas</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (prof of professoresDoAluno(); track prof.id) {
+                  <tr>
+                    <td>{{ prof.id }}</td>
+                    <td>{{ prof.nome }} {{ prof.sobrenome }}</td>
+                    <td>
+                      @for (disc of prof.disciplinas; track disc.id) {
+                        <span class="badge bg-secondary me-1">{{ disc.nome }}</span>
+                      } @empty {
+                        <span class="text-muted small">Nenhuma disciplina vinculada</span>
+                      }
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="3" class="text-center text-muted py-3">
+                      Nenhum professor encontrado para este aluno.
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="fecharModalProfessores()">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+

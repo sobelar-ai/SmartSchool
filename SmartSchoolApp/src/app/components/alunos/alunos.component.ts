@@ -5,7 +5,9 @@ import { ToastrService } from 'ngx-toastr';
 import { finalize } from 'rxjs';
 import { TituloComponent } from '../shared/titulo/titulo.component';
 import { AlunoService } from '../../services/aluno.service';
+import { ProfessorService } from '../../services/professor.service'; // 👈 Novo import
 import { Aluno } from '../../models/aluno';
+import { Professor } from '../../models/professor'; // 👈 Novo import
 
 @Component({
   selector: 'app-alunos',
@@ -16,6 +18,7 @@ import { Aluno } from '../../models/aluno';
 export class AlunosComponent implements OnInit {
   private fb = inject(FormBuilder);
   private alunoService = inject(AlunoService);
+  private professorService = inject(ProfessorService); // 👈 Injeção do ProfessorService
   private toastr = inject(ToastrService);
 
   titulo = 'Alunos';
@@ -24,10 +27,42 @@ export class AlunosComponent implements OnInit {
   carregando = signal<boolean>(false);
   alunoForm!: FormGroup;
 
+  // 👇 Signals para o Modal de Professores
+  modalProfessoresAberto = signal<boolean>(false);
+  professoresDoAluno = signal<Professor[]>([]);
+  carregandoProfessores = signal<boolean>(false);
+
   ngOnInit(): void {
     this.criarForm();
     this.carregarAlunos();
   }
+
+  // 👇 Método atualizado para buscar professores e abrir o modal
+  professoresAluno(id: number): void {
+    this.modalProfessoresAberto.set(true);
+    this.carregandoProfessores.set(true);
+    this.professoresDoAluno.set([]);
+
+    this.professorService.getByAlunoId(id)
+      .pipe(finalize(() => this.carregandoProfessores.set(false)))
+      .subscribe({
+        next: (professores) => {
+          this.professoresDoAluno.set(professores);
+        },
+        error: (erro) => {
+          console.error(erro);
+          this.toastr.error('Não foi possível carregar os professores deste aluno.');
+          this.fecharModalProfessores();
+        }
+      });
+  }
+
+  fecharModalProfessores(): void {
+    this.modalProfessoresAberto.set(false);
+  }
+
+  // ... (mantenha todos os seus outros métodos criarForm, carregarAlunos, alunoSelect, alunoNovo, voltar, salvarAluno e deletarAluno intactos aqui embaixo)
+
 
   criarForm(): void {
     this.alunoForm = this.fb.group({
@@ -42,18 +77,21 @@ export class AlunosComponent implements OnInit {
   }
 
   carregarAlunos(): void {
-    this.carregando.set(true);
+  this.carregando.set(true);
 
-    this.alunoService.getAll()
-      .pipe(finalize(() => this.carregando.set(false)))
-      .subscribe({
-        next: (dados) => this.alunos.set(dados),
-        error: (erro) => {
-          console.error(erro);
-          this.toastr.error('Não foi possível carregar os alunos.');
-        }
-      });
-  }
+  this.alunoService.getAll()
+    .pipe(finalize(() => this.carregando.set(false)))
+    .subscribe({
+      next: (dados) => {
+        this.alunos.set(dados);
+        this.toastr.success('Alunos foram carregados com Sucesso!');
+      },
+      error: (erro) => {
+        console.error(erro);
+        this.toastr.error('Não foi possível carregar os alunos.');
+      }
+    });
+}
 
   alunoSelect(aluno: Aluno): void {
     this.alunoSelecionado.set(aluno);

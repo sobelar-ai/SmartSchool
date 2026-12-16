@@ -1,8 +1,12 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ToastrService } from 'ngx-toastr'; // 👈 Import do Toastr
+import { finalize } from 'rxjs';
 import { Professor } from '../../models/professor';
+import { Aluno } from '../../models/aluno'; // 👈 Import do modelo Aluno
 import { ProfessorService } from '../../services/professor.service';
+import { AlunoService } from '../../services/aluno.service'; // 👈 Import do AlunoService
 import { TituloComponent } from '../shared/titulo/titulo.component';
 
 @Component({
@@ -15,13 +19,19 @@ import { TituloComponent } from '../shared/titulo/titulo.component';
 export class ProfessoresComponent implements OnInit {
   private fb = inject(FormBuilder);
   private professorService = inject(ProfessorService);
+  private alunoService = inject(AlunoService); // 👈 Injeção do AlunoService
+  private toastr = inject(ToastrService); // 👈 Injeção do Toastr
 
   public titulo = 'Professores';
   
-  // Signals usados no seu HTML
   public professores = signal<Professor[]>([]);
   public professorSelecionado = signal<Professor | null>(null);
   public carregando = signal<boolean>(false);
+
+  // 👇 Signals para o Modal de Alunos
+  public modalAlunosAberto = signal<boolean>(false);
+  public alunosDoProfessor = signal<Aluno[]>([]);
+  public carregandoAlunos = signal<boolean>(false);
 
   public professorForm!: FormGroup;
   public modo = 'post';
@@ -30,6 +40,33 @@ export class ProfessoresComponent implements OnInit {
     this.criarForm();
     this.carregarProfessores();
   }
+
+  // 👇 Método para abrir o modal e buscar os alunos do professor
+  alunosProfessor(id: number): void {
+    this.modalAlunosAberto.set(true);
+    this.carregandoAlunos.set(true);
+    this.alunosDoProfessor.set([]);
+
+    this.alunoService.getByProfessorId(id)
+      .pipe(finalize(() => this.carregandoAlunos.set(false)))
+      .subscribe({
+        next: (alunos) => {
+          this.alunosDoProfessor.set(alunos);
+        },
+        error: (erro) => {
+          console.error(erro);
+          this.toastr.error('Não foi possível carregar os alunos deste professor.');
+          this.fecharModalAlunos();
+        }
+      });
+  }
+
+  fecharModalAlunos(): void {
+    this.modalAlunosAberto.set(false);
+  }
+
+  // ... (Mantenha seus métodos criarForm, carregarProfessores, salvarProfessor, professorSelect, professorNovo, deletarProfessor e voltar iguais)
+
 
   criarForm(): void {
     this.professorForm = this.fb.group({
