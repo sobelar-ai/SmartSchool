@@ -154,6 +154,32 @@ namespace SmartSchool.WebAPI.V2.Controllers
 
             return Created($"/api/v2/aluno/{aluno.Id}", _mapper.Map<AlunoDto>(aluno));
         }
+        /// <summary>
+        /// Método responsável verifica status
+        /// </summary>
+        /// /// <param name="id"></param>
+        /// <param name="ativo"></param>
+        /// <returns></returns>
+        [HttpPatch("{id}/trocarEstado")]
+        public IActionResult TrocarEstado(int id, [FromBody] bool ativo)
+        {
+            var aluno = _repo.GetAlunoById(id, false);
+            if (aluno == null)
+            {
+                return BadRequest("Aluno não encontrado");
+            }
+
+            aluno.Ativo = ativo;
+
+            _repo.Update(aluno);
+            if (!_repo.SaveChanges())
+            {
+                return BadRequest("Não foi possível alterar o status do aluno");
+            }
+
+            return Ok(new { message = "Status atualizado com sucesso", ativo = aluno.Ativo });
+        }
+
 
         /// <summary>
         /// Método responsável por atualizar parcialmente os dados de um aluno

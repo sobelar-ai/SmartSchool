@@ -59,6 +59,18 @@ namespace SmartSchool.WebAPI.V1.Controllers
             
         }
 
+        [HttpGet("{id}")]
+        public IActionResult GetById(int id)
+        {
+            var professor = _repo.GetProfessorById(id, true);
+            if (professor == null) return BadRequest("O Professor não foi encontrado");
+
+            var professorDto = _mapper.Map<ProfessorDto>(professor);
+
+            return Ok(professorDto);
+        }
+
+
         /// <summary>
         /// Método responsável por retornar todos os professores de um aluno específico
         /// </summary>
@@ -67,12 +79,12 @@ namespace SmartSchool.WebAPI.V1.Controllers
         [HttpGet("byaluno/{alunoId}")]
         public IActionResult GetByAlunoId(int alunoId)
         {
-            var professores = _repo.GetAllProfessores(true)
-                .Where(p => p.Disciplinas != null && 
-                            p.Disciplinas.Any(d => d.AlunosDisciplinas != null && 
-                                                   d.AlunosDisciplinas.Any(ad => ad.AlunoId == alunoId)));
-
-            return Ok(_mapper.Map<IEnumerable<ProfessorDto>>(professores));
+            var Professores = _repo.GetProfessorsByAlunoId(alunoId, true);
+            if (Professores == null) return BadRequest("Professores não encontrados");
+            {
+                return Ok(_mapper.Map<IEnumerable<ProfessorDto>>(Professores));    
+            }
+            
         }
 
        /// <summary>

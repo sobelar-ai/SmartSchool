@@ -22,6 +22,8 @@ namespace SmartSchool.WebAPI.Data
 
         //PROFESSORES
         Professor[] GetAllProfessores(bool includeAlunos = false);
+        Professor[] GetProfessorsByAlunoId(int alunoId, bool includeAlunos = false);
+
         Professor[] GetAllProfessoresByDisciplinaId(int disciplinaId, bool includeAlunos = false);
         Professor GetProfessorById(int professorId, bool includeAlunos = false);
 

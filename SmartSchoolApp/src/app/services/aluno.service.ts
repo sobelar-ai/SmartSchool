@@ -33,4 +33,8 @@ export class AlunoService {
   delete(id: number): Observable<string> {
     return this.http.delete(`${this.baseUrl}/${id}`, { responseType: 'text' });
   }
+    trocarEstado(id: number, ativo: boolean): Observable<any> {
+    return this.http.patch(`${this.baseUrl}/${id}/trocarEstado`, ativo);
+  }
+
 }

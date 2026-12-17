@@ -1,0 +1,100 @@
+<div class="container mt-3">
+  <app-titulo [titulo]="professor()?.id === 0 ? 'Novo Professor' : (professor() ? 'Cód. Professor: ' + professor()?.id + ' - ' + professor()?.nome + ' ' + professor()?.sobrenome : 'Detalhes do Professor')">
+    <a routerLink="/professores" class="btn btn-warning fw-semibold">
+      Lista de Professores
+    </a>
+  </app-titulo>
+
+  @if (carregando() && !professor()) {
+    <div class="d-flex justify-content-center my-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Carregando...</span>
+      </div>
+    </div>
+  } @else if (professor(); as prof) {
+    <div class="row">
+      <div class="col-12">
+        <form [formGroup]="professorForm" (ngSubmit)="salvarProfessor()" class="card p-4 shadow-sm">
+          @if (prof.id !== 0) {
+            <div class="row mb-3">
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">Código</label>
+                <div class="form-control-plaintext bg-light px-3 py-2 rounded border text-muted">
+                  {{ prof.id }}
+                </div>
+              </div>
+              <div class="col-md-8">
+                <label class="form-label fw-semibold">Registro</label>
+                <div class="form-control-plaintext bg-light px-3 py-2 rounded border text-muted">
+                  {{ prof.registro }}
+                </div>
+              </div>
+            </div>
+          }
+
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Nome</label>
+              <input type="text" formControlName="nome" class="form-control" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Sobrenome</label>
+              <input type="text" formControlName="sobrenome" class="form-control" />
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Telefone</label>
+            <input type="text" formControlName="telefone" class="form-control" />
+          </div>
+
+          @if (prof.id !== 0) {
+            <div class="mb-4">
+              <label class="form-label fw-semibold">Disciplina</label>
+              <table class="table table-hover align-middle border">
+                <thead class="table-light">
+                  <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Nome</th>
+                    <th scope="col">Opções</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (disc of prof.disciplinas; track disc.id) {
+                    <tr>
+                      <th scope="row">{{ disc.id }}</th>
+                      <td>{{ disc.nome }}</td>
+                      <td>
+                        <button type="button" (click)="alunosDisciplina(disc.id)" class="btn btn-sm btn-outline-primary">
+                          alunos
+                        </button>
+                      </td>
+                    </tr>
+                  } @empty {
+                    <tr>
+                      <td colspan="3" class="text-center text-muted py-3">
+                        Nenhuma disciplina vinculada a este professor.
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+
+          <div class="d-flex justify-content-end gap-2">
+            <a routerLink="/professores" class="btn btn-outline-secondary">Cancelar</a>
+            <button type="submit" class="btn btn-success" [disabled]="professorForm.invalid || carregando()">
+              @if (carregando()) {
+                <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                Salvando...
+              } @else {
+                {{ prof.id === 0 ? 'Cadastrar' : 'Salvar Alterações' }}
+              }
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</div>

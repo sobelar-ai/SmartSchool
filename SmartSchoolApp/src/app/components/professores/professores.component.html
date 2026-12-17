@@ -1,160 +1,47 @@
 <div class="row">
-  @if (professorSelecionado(); as professor) {
-    <div class="col-md-6 mx-auto">
-      <app-titulo [titulo]="professor.id === 0 ? 'Novo Professor' : 'Cód. Professor: ' + professor.id">
-        <button class="btn btn-sm btn-outline-danger" (click)="voltar()">Fechar</button>
-      </app-titulo>
+  <div class="col-12">
+    <app-titulo [titulo]="titulo">
+      <a routerLink="/professor/0" class="btn btn-sm btn-success">Cadastrar Professor</a>
+    </app-titulo>
 
-      <form [formGroup]="professorForm" (ngSubmit)="salvarProfessor()" class="card p-4 shadow-sm">
-        @if (professor.id !== 0) {
-          <div class="mb-3">
-            <label class="form-label fw-semibold">Registro</label>
-            <div class="form-control-plaintext bg-light px-3 py-2 rounded border text-muted">
-              {{ professor.registro }}
-            </div>
-          </div>
-        }
-
-        <div class="mb-3">
-          <label class="form-label">Nome</label>
-          <input type="text" formControlName="nome" class="form-control" />
+    @if (carregando() && professores().length === 0) {
+      <div class="d-flex flex-column align-items-center justify-content-center my-5">
+        <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+          <span class="visually-hidden">Carregando...</span>
         </div>
-
-        <div class="mb-3">
-          <label class="form-label">Sobrenome</label>
-          <input type="text" formControlName="sobrenome" class="form-control" />
-        </div>
-
-        <div class="mb-3">
-          <label class="form-label">Telefone</label>
-          <input type="text" formControlName="telefone" class="form-control" />
-        </div>
-
-        <div class="d-grid">
-          <button type="submit" class="btn btn-success" [disabled]="professorForm.invalid || carregando()">
-            @if (carregando()) {
-              <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-              Salvando...
-            } @else {
-              Salvar
-            }
-          </button>
-        </div>
-      </form>
-    </div>
-  } @else {
-    <div class="col-12">
-      <app-titulo [titulo]="titulo">
-        <button class="btn btn-sm btn-success" (click)="professorNovo()">Cadastrar Professor</button>
-      </app-titulo>
-
-      @if (carregando()) {
-        <div class="d-flex flex-column align-items-center justify-content-center my-5">
-          <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
-            <span class="visually-hidden">Carregando...</span>
-          </div>
-          <span class="mt-2 text-muted">Carregando professores...</span>
-        </div>
-      } @else {
-        <table class="table table-hover align-middle shadow-sm">
-          <thead class="table-light">
-            <tr>
-              <th>Visualizar</th>
-              <th>#</th>
-              <th>Registro</th>
-              <th>Nome</th>
-              <th>Sobrenome</th>
-              <th>Telefone</th>
-              <th>Opções</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (professor of professores(); track professor.id) {
-              <tr>
-                <td>
-                  <button class="btn btn-sm btn-outline-warning" (click)="professorSelect(professor)">
-                    Detalhe
-                  </button>
-                </td>
-                <td>{{ professor.id }}</td>
-                <td>{{ professor.registro }}</td>
-                <td>{{ professor.nome }}</td>
-                <td>{{ professor.sobrenome }}</td>
-                <td>{{ professor.telefone }}</td>
-                <td>
-                   <button class="btn btn-sm btn-outline-primary" (click)="alunosProfessor(professor.id)">
-                    Alunos
-                   </button>
-                  <button class="btn btn-sm btn-outline-danger" (click)="deletarProfessor(professor.id)">
-                    Excluir
-                  </button>
-                </td>
-              </tr>
-            } @empty {
-              <tr>
-                <td colspan="7" class="text-center text-muted py-4">
-                  Nenhum professor encontrado.
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      }
-    </div>
-  }
-</div>
-@if (modalAlunosAberto()) {
-  <div class="modal-backdrop fade show"></div>
-  <div class="modal fade show d-block" tabindex="-1" role="dialog" (click)="fecharModalAlunos()">
-    <div class="modal-dialog modal-lg modal-dialog-centered" role="document" (click)="$event.stopPropagation()">
-      <div class="modal-content shadow">
-        <div class="modal-header bg-light">
-          <h5 class="modal-title">Alunos do Professor</h5>
-          <button type="button" class="btn-close" aria-label="Fechar" (click)="fecharModalAlunos()"></button>
-        </div>
-
-        <div class="modal-body">
-          @if (carregandoAlunos()) {
-            <div class="text-center my-4">
-              <div class="spinner-border text-primary" role="status">
-                <span class="visually-hidden">Carregando...</span>
-              </div>
-            </div>
-          } @else {
-            <table class="table table-hover align-middle mb-0">
-              <thead class="table-light">
-                <tr>
-                  <th>#</th>
-                  <th>Nome</th>
-                  <th>Telefone</th>
-                  <th>Idade</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (aluno of alunosDoProfessor(); track aluno.id) {
-                  <tr>
-                    <td>{{ aluno.id }}</td>
-                    <td>{{ aluno.nome }} {{ aluno.sobrenome }}</td>
-                    <td>{{ aluno.telefone }}</td>
-                    <td>{{ aluno.idade }} anos</td>
-                  </tr>
-                } @empty {
-                  <tr>
-                    <td colspan="4" class="text-center text-muted py-3">
-                      Nenhum aluno vinculado a este professor.
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          }
-        </div>
-
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" (click)="fecharModalAlunos()">Fechar</button>
-        </div>
+        <span class="mt-2 text-muted">Carregando professores...</span>
       </div>
-    </div>
+    } @else {
+      <table class="table table-hover align-middle shadow-sm">
+        <thead class="table-light">
+          <tr>
+            <th>Visualizar</th>
+            <th scope="col">#</th>
+            <th scope="col">Nome Completo</th>
+            <th scope="col">Disciplina</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (prof of professores(); track prof.id) {
+            <tr>
+              <td>
+                <a [routerLink]="['/professor', prof.id]" class="text-dark btn btn-sm btn-outline-warning">
+                  Detalhe
+                </a>
+              </td>
+              <th scope="row">{{ prof.id }}</th>
+              <td>{{ prof.nome }} {{ prof.sobrenome }}</td>
+              <td>{{ disciplinaConcat(prof.disciplinas) }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="4" class="text-center text-muted py-4">
+                Nenhum professor encontrado na lista.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
   </div>
-}
-
+</div>
