@@ -20,7 +20,7 @@ namespace SmartSchool.WebAPI.Models
         public Professor Professor { get; set; }
         public int CursoId { get; set; }
         public Curso Curso { get; set; }
-
+        public bool Ativo { get; set; } = true;
         public IEnumerable<AlunoDisciplina> AlunosDisciplinas { get; set; }
     }
 }

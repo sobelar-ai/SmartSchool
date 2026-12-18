@@ -1,102 +1,313 @@
-<div class="row">
-  @if (disciplinaSelecionada(); as disciplina) {
-    <div class="col-md-6 mx-auto">
-      <app-titulo [titulo]="disciplina.id === 0 ? 'Nova Disciplina' : 'Cód. Disciplina: ' + disciplina.id">
-        <button class="btn btn-sm btn-outline-danger" (click)="voltar()">Fechar</button>
+<div class="container mt-3">
+  <div class="row">
+    <!-- Coluna da Esquerda: Formulário de Cadastro / Edição da Disciplina -->
+    @if (disciplinaSelecionada(); as discSel) {
+      <div class="col-sm-6">
+        <app-titulo [titulo]="discSel.id === 0 ? 'Nova Disciplina' : 'Cód. Disciplina: ' + discSel.id + ' - ' + discSel.nome">
+          <button type="button" class="btn btn-sm btn-outline-danger" (click)="voltar()">
+            Fechar
+          </button>
+        </app-titulo>
+
+        <form [formGroup]="disciplinaForm" (ngSubmit)="salvarDisciplina()" class="card p-4 shadow-sm">
+          <div class="mb-3">
+            <label class="form-label">Nome da Disciplina</label>
+            <input type="text" formControlName="nome" class="form-control" placeholder="Ex: Matemática" />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Carga Horária (horas)</label>
+            <input type="number" formControlName="cargaHoraria" class="form-control" />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Professor Responsável</label>
+            <select formControlName="professorId" class="form-select">
+              <option [ngValue]="null" disabled>Selecione um professor...</option>
+              @for (prof of professores(); track prof.id) {
+                <option [ngValue]="prof.id">{{ prof.nome }} {{ prof.sobrenome }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Curso</label>
+            <select formControlName="cursoId" class="form-select">
+              <option [ngValue]="null" disabled>Selecione um curso...</option>
+              @for (curso of cursos(); track curso.id) {
+                <option [ngValue]="curso.id">{{ curso.nome }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-success" [disabled]="disciplinaForm.invalid || carregando() || !discSel.ativo">
+              Salvar
+            </button>
+          </div>
+        </form>
+      </div>
+    }
+
+    <!-- Coluna da Direita (ou Tela Inteira): Lista de Disciplinas -->
+    <div [class]="disciplinaSelecionada() ? 'col-sm-6' : 'col-sm-12'">
+      <app-titulo [titulo]="titulo">
+        <button type="button" class="btn btn-success" (click)="disciplinaNovo()">
+          Cadastrar Disciplina
+        </button>
       </app-titulo>
 
-      <form [formGroup]="disciplinaForm" (ngSubmit)="salvarDisciplina()" class="card p-4 shadow-sm">
-        <div class="mb-3">
-          <label class="form-label">Nome da Disciplina</label>
-          <input type="text" formControlName="nome" class="form-control" placeholder="Ex: Matemática" />
-        </div>
-
-        <div class="mb-3">
-          <label class="form-label">Carga Horária (horas)</label>
-          <input type="number" formControlName="cargaHoraria" class="form-control" />
-        </div>
-
-        <div class="mb-3">
-          <label class="form-label">Professor Responsável</label>
-          <select formControlName="professorId" class="form-select">
-            <option [ngValue]="0" disabled>Selecione um professor...</option>
-            @for (prof of professores(); track prof.id) {
-              <option [ngValue]="prof.id">{{ prof.nome }} {{ prof.sobrenome }}</option>
-            }
+      <!-- Info de Paginação -->
+      @if (totalPaginas() > 1 || disciplinas().length > 0) {
+        <div class="d-flex justify-content-end align-items-center gap-2 mb-3">
+          <span class="text-muted small">
+            Página <strong>{{ paginaAtual() }}</strong> de <strong>{{ totalPaginas() }}</strong>
+          </span>
+          <select class="form-select form-select-sm w-auto" (change)="alterarItensPorPagina($event)">
+            <option value="5" [selected]="itensPorPagina() === 5">5 por página</option>
+            <option value="10" [selected]="itensPorPagina() === 10">10 por página</option>
+            <option value="20" [selected]="itensPorPagina() === 20">20 por página</option>
+            <option value="50" [selected]="itensPorPagina() === 50">50 por página</option>
           </select>
         </div>
+      }
 
-        <div class="d-grid">
-          <button type="submit" class="btn btn-success" [disabled]="disciplinaForm.invalid || carregando()">
-            @if (carregando()) {
-              <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-              Salvando...
-            } @else {
-              Salvar
-            }
-          </button>
+      <!-- Barra de Filtros -->
+      <div class="card card-body bg-light mb-3 p-3 shadow-sm">
+        <div class="row g-2 align-items-end">
+          <div class="col-md-7">
+            <label class="form-label small fw-semibold mb-1">Nome da Disciplina</label>
+            <input
+              type="text"
+              class="form-control form-control-sm"
+              placeholder="Buscar por nome..."
+              [value]="filtroNome()"
+              (input)="filtroNome.set($any($event.target).value)"
+              (keyup.enter)="filtrar()"
+            />
+          </div>
+
+          <div class="col-md-3">
+            <label class="form-label small fw-semibold mb-1">Status</label>
+            <select
+              class="form-select form-select-sm"
+              [value]="filtroAtivo()"
+              (change)="filtroAtivo.set($any($event.target).value); filtrar()"
+            >
+              <option value="">Todos</option>
+              <option value="true">Ativas</option>
+              <option value="false">Inativas</option>
+            </select>
+          </div>
+
+          <div class="col-md-2 d-flex gap-1">
+            <button type="button" class="btn btn-sm btn-primary w-100" (click)="filtrar()">
+              Buscar
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="limparFiltros()" title="Limpar filtros">
+              Limpar
+            </button>
+          </div>
         </div>
-      </form>
-    </div>
-  } @else {
-    <div class="col-12">
-      <app-titulo [titulo]="titulo">
-        <button class="btn btn-sm btn-success" (click)="disciplinaNova()">Cadastrar Disciplina</button>
-      </app-titulo>
+      </div>
 
-      @if (carregando()) {
-        <div class="d-flex flex-column align-items-center justify-content-center my-5">
-          <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+      @if (carregando() && disciplinas().length === 0) {
+        <div class="d-flex justify-content-center my-5">
+          <div class="spinner-border text-primary" role="status">
             <span class="visually-hidden">Carregando...</span>
           </div>
-          <span class="mt-2 text-muted">Carregando disciplinas...</span>
         </div>
       } @else {
-        <table class="table table-hover align-middle shadow-sm">
-          <thead class="table-light">
-            <tr>
-              <th>Visualizar</th>
-              <th>#</th>
-              <th>Nome</th>
-              <th>Carga Horária</th>
-              <th>Professor</th>
-              <th>Opções</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (disciplina of disciplinas(); track disciplina.id) {
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead class="table-light">
               <tr>
-                <td>
-                  <button class="btn btn-sm btn-outline-warning" (click)="disciplinaSelect(disciplina)">
-                    Detalhe
-                  </button>
-                </td>
-                <td>{{ disciplina.id }}</td>
-                <td>{{ disciplina.nome }}</td>
-                <td>{{ disciplina.cargaHoraria }}h</td>
-                <td>
-                  @if (disciplina.professor) {
-                    {{ disciplina.professor.nome }} {{ disciplina.professor.sobrenome }}
-                  } @else {
-                    <span class="text-muted">Cód. {{ disciplina.professorId }}</span>
+                <th scope="col">Visualizar</th>
+                <th scope="col">#</th>
+                <th scope="col">Nome</th>
+                @if (!disciplinaSelecionada()) {
+                  <th scope="col">Carga Horária</th>
+                  <th scope="col">Professor</th>
+                }
+                <th scope="col">Opções</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (disc of disciplinas(); track disc.id) {
+                <tr [class.table-secondary]="!disc.ativo">
+                  <td>
+                    <button type="button" (click)="disciplinaSelect(disc)" class="btn btn-sm btn-outline-warning">
+                      Detalhe
+                    </button>
+                  </td>
+                  <th scope="row">{{ disc.id }}</th>
+                  <td>{{ disc.nome }}</td>
+                  @if (!disciplinaSelecionada()) {
+                    <td>{{ disc.cargaHoraria }}h</td>
+                    <td>{{ disc.professor ? disc.professor.nome + ' ' + disc.professor.sobrenome : 'Prof. #' + disc.professorId }}</td>
                   }
-                </td>
-                <td>
-                  <button class="btn btn-sm btn-outline-danger" (click)="deletarDisciplina(disciplina.id)">
-                    Excluir
-                  </button>
-                </td>
-              </tr>
-            } @empty {
-              <tr>
-                <td colspan="6" class="text-center text-muted py-4">
-                  Nenhuma disciplina encontrada.
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
+                  <td>
+                    <div class="btn-group" role="group">
+                      <button type="button" (click)="alunosDisciplina(disc)" class="btn btn-sm btn-outline-info">
+                        Alunos
+                      </button>
+                      <button type="button" (click)="disciplinaSelect(disc)" class="btn btn-sm btn-outline-primary">
+                        Alterar
+                      </button>
+                      <button
+                        type="button"
+                        (click)="trocarEstadoDisciplina(disc)"
+                        class="btn btn-sm"
+                        [class]="disc.ativo ? 'btn-outline-secondary' : 'btn-outline-success'"
+                      >
+                        {{ disc.ativo ? 'Desativar' : 'Ativar' }}
+                      </button>
+                      <button type="button" (click)="excluirDisciplina(disc)" class="btn btn-sm btn-outline-danger">
+                        Excluir
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td [attr.colspan]="disciplinaSelecionada() ? 4 : 6" class="text-center text-muted py-4">
+                    Nenhuma disciplina encontrada.
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Paginação no Rodapé -->
+        @if (totalPaginas() > 1) {
+          <nav aria-label="Navegação de páginas" class="d-flex justify-content-end mt-3">
+            <ul class="pagination pagination-sm mb-0">
+              <li class="page-item" [class.disabled]="paginaAtual() === 1">
+                <button type="button" class="page-link" (click)="mudarPagina(1)">&laquo;</button>
+              </li>
+              <li class="page-item" [class.disabled]="paginaAtual() === 1">
+                <button type="button" class="page-link" (click)="mudarPagina(paginaAtual() - 1)">Anterior</button>
+              </li>
+              <li class="page-item active">
+                <span class="page-link">{{ paginaAtual() }}</span>
+              </li>
+              <li class="page-item" [class.disabled]="paginaAtual() === totalPaginas()">
+                <button type="button" class="page-link" (click)="mudarPagina(paginaAtual() + 1)">Próxima</button>
+              </li>
+              <li class="page-item" [class.disabled]="paginaAtual() === totalPaginas()">
+                <button type="button" class="page-link" (click)="mudarPagina(totalPaginas())">&raquo;</button>
+              </li>
+            </ul>
+          </nav>
+        }
       }
+    </div>
+  </div>
+
+  <!-- Modal de Alunos Matriculados na Disciplina -->
+  @if (modalAlunosAberto()) {
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0, 0, 0, 0.5);" (click)="fecharModalAlunos()">
+      <div class="modal-dialog modal-lg modal-dialog-centered" (click)="$event.stopPropagation()">
+        <div class="modal-content shadow">
+          <div class="modal-header">
+            <h5 class="modal-title">
+              @if (disciplinaModalAtual(); as discModal) {
+                Alunos Matriculados em {{ discModal.nome }}
+              } @else {
+                Alunos da Disciplina
+              }
+            </h5>
+            <button type="button" class="btn-close" aria-label="Fechar" (click)="fecharModalAlunos()"></button>
+          </div>
+          <div class="modal-body">
+            <!-- Barra para Matricular Novo Aluno -->
+            <div class="card card-body bg-light mb-3 p-3">
+              <label class="form-label small fw-semibold mb-1">Matricular novo aluno nesta disciplina</label>
+              <div class="d-flex gap-2">
+                <select
+                  class="form-select form-select-sm"
+                  [value]="alunoParaMatricularId() ?? ''"
+                  (change)="alunoParaMatricularId.set($any($event.target).value ? +$any($event.target).value : null)"
+                  [disabled]="processandoMatricula() || !disciplinaModalAtual()?.ativo"
+                >
+                  <option value="">Selecione um aluno disponível...</option>
+                  @for (alunoDisp of alunosDisponiveis(); track alunoDisp.id) {
+                    <option [value]="alunoDisp.id">
+                      {{ alunoDisp.matricula ? '#' + alunoDisp.matricula + ' - ' : '' }}{{ alunoDisp.nome }} {{ alunoDisp.sobrenome }}
+                    </option>
+                  }
+                </select>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-success text-nowrap"
+                  [disabled]="!alunoParaMatricularId() || processandoMatricula() || !disciplinaModalAtual()?.ativo"
+                  (click)="matricularAluno()"
+                >
+                  Matricular
+                </button>
+              </div>
+              @if (!disciplinaModalAtual()?.ativo) {
+                <small class="text-danger mt-1">Ative a disciplina para realizar novas matrículas.</small>
+              }
+            </div>
+
+            @if (carregandoAlunos()) {
+              <div class="d-flex justify-content-center my-4">
+                <div class="spinner-border text-primary" role="status">
+                  <span class="visually-hidden">Carregando...</span>
+                </div>
+              </div>
+            } @else if (alunosDaDisciplina().length > 0) {
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Matrícula</th>
+                    <th scope="col">Nome Completo</th>
+                    <th scope="col">Telefone</th>
+                    <th scope="col">Ações</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (aluno of alunosDaDisciplina(); track aluno.id) {
+                    <tr>
+                      <th scope="row">{{ aluno.id }}</th>
+                      <td>{{ aluno.matricula }}</td>
+                      <td>{{ aluno.nome }} {{ aluno.sobrenome }}</td>
+                      <td>{{ aluno.telefone }}</td>
+                      <td>
+                        <div class="btn-group" role="group">
+                          <button type="button" class="btn btn-sm btn-outline-warning" (click)="irParaAluno(aluno.id)">
+                            Ver Aluno
+                          </button>
+                          <button
+                            type="button"
+                            class="btn btn-sm btn-outline-danger"
+                            [disabled]="processandoMatricula()"
+                            (click)="desmatricularAluno(aluno)"
+                          >
+                            Remover
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            } @else {
+              <p class="text-center text-muted my-3">
+                Nenhum aluno matriculado nesta disciplina.
+              </p>
+            }
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" (click)="fecharModalAlunos()">
+              Fechar
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   }
 </div>

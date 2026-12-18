@@ -279,5 +279,58 @@ namespace SmartSchool.WebAPI.Data
             return query.FirstOrDefault();
         }
 
+        public async Task<PageList<Disciplina>> GetAllDisciplinasAsync(PageParams pageParams, bool includeProfessor = false)
+        {
+            IQueryable<Disciplina> query = _context.Disciplinas;
+
+            if (includeProfessor)
+            {
+                query = query.Include(d => d.Professor);
+            }
+
+            query = query.AsNoTracking().OrderBy(d => d.Id);
+
+            if (!string.IsNullOrEmpty(pageParams.Nome))
+            {
+                query = query.Where(d => d.Nome.ToUpper().Contains(pageParams.Nome.ToUpper()));
+            }
+
+            if (!string.IsNullOrEmpty(pageParams.Ativo))
+            {
+                bool ativoBool = bool.Parse(pageParams.Ativo);
+                query = query.Where(d => d.Ativo == ativoBool);
+            }
+             return await PageList<Disciplina>.CreateAsync(query, pageParams.PageNumber, pageParams.PageSize);
+            }
+
+        public async Task<Disciplina> GetDisciplinaByIdAsync(int disciplinaId, bool includeProfessor = false)
+        {
+            IQueryable<Disciplina> query = _context.Disciplinas;
+
+            if (includeProfessor)
+            {
+                query = query.Include(d => d.Professor);
+            }
+
+            query = query.AsNoTracking()
+                        .OrderBy(d => d.Id)
+                        .Where(d => d.Id == disciplinaId);
+
+            return await query.FirstOrDefaultAsync();
+        }
+        public async Task<Curso[]> GetAllCursosAsync()
+        {
+            IQueryable<Curso> query = _context.Cursos;
+            query = query.AsNoTracking().OrderBy(c => c.Id);
+            return await query.ToArrayAsync();
+        }
+        public async Task<AlunoDisciplina> GetAlunoDisciplinaAsync(int disciplinaId, int alunoId)
+        {
+            return await _context.AlunosDisciplinas
+                .AsNoTracking()
+                .FirstOrDefaultAsync(ad => ad.DisciplinaId == disciplinaId && ad.AlunoId == alunoId);
+        }
+
+
     }
 }

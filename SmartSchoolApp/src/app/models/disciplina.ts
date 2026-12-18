@@ -1,10 +1,14 @@
 import { Professor } from './professor';
+import { Aluno } from './aluno';
 
-export class Disciplina {
-  id: number = 0;
-  nome: string = '';
-  cargaHoraria: number = 0;
-  professorId: number = 0;
+export interface Disciplina {
+  id: number;
+  nome: string;
+  cargaHoraria?: number;
+  prerequisitoId?: number | null;
+  professorId: number;
   professor?: Professor;
-  cursoId: number = 1;
+  cursoId: number;
+  ativo: boolean;
+  alunos?: Aluno[];
 }

@@ -15,6 +15,6 @@ export const routes: Routes = [
   { path: 'professor/:id', component: ProfessorDetalheComponent },  
   { path: 'perfil', component: PerfilComponent },
   { path: 'dashboard', component: DashboardComponent },
-  { path: 'disciplinas', component: DisciplinasComponent },  
+  { path: 'disciplinas', component: DisciplinasComponent },
   { path: '**', redirectTo: 'dashboard', pathMatch: 'full' },
 ];

@@ -56,7 +56,7 @@ namespace SmartSchool.WebAPI.Migrations
                         {
                             Id = 1,
                             Ativo = true,
-                            DataIni = new DateTime(2026, 12, 15, 21, 10, 25, 257, DateTimeKind.Local).AddTicks(5110),
+                            DataIni = new DateTime(2026, 12, 17, 23, 42, 2, 429, DateTimeKind.Local).AddTicks(3472),
                             DataNasc = new DateTime(2005, 5, 28, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Matricula = 1,
                             Nome = "Marta",
@@ -67,7 +67,7 @@ namespace SmartSchool.WebAPI.Migrations
                         {
                             Id = 2,
                             Ativo = true,
-                            DataIni = new DateTime(2026, 12, 15, 21, 10, 25, 257, DateTimeKind.Local).AddTicks(7531),
+                            DataIni = new DateTime(2026, 12, 17, 23, 42, 2, 429, DateTimeKind.Local).AddTicks(6058),
                             DataNasc = new DateTime(2005, 5, 28, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Matricula = 2,
                             Nome = "Paula",
@@ -78,7 +78,7 @@ namespace SmartSchool.WebAPI.Migrations
                         {
                             Id = 3,
                             Ativo = true,
-                            DataIni = new DateTime(2026, 12, 15, 21, 10, 25, 257, DateTimeKind.Local).AddTicks(7632),
+                            DataIni = new DateTime(2026, 12, 17, 23, 42, 2, 429, DateTimeKind.Local).AddTicks(6176),
                             DataNasc = new DateTime(2005, 5, 28, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Matricula = 3,
                             Nome = "Laura",
@@ -89,7 +89,7 @@ namespace SmartSchool.WebAPI.Migrations
                         {
                             Id = 4,
                             Ativo = true,
-                            DataIni = new DateTime(2026, 12, 15, 21, 10, 25, 257, DateTimeKind.Local).AddTicks(7636),
+                            DataIni = new DateTime(2026, 12, 17, 23, 42, 2, 429, DateTimeKind.Local).AddTicks(6181),
                             DataNasc = new DateTime(2005, 5, 28, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Matricula = 4,
                             Nome = "Luiza",
@@ -100,7 +100,7 @@ namespace SmartSchool.WebAPI.Migrations
                         {
                             Id = 5,
                             Ativo = true,
-                            DataIni = new DateTime(2026, 12, 15, 21, 10, 25, 257, DateTimeKind.Local).AddTicks(7638),
+                            DataIni = new DateTime(2026, 12, 17, 23, 42, 2, 429, DateTimeKind.Local).AddTicks(6183),
                             DataNasc = new DateTime(2005, 5, 28, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Matricula = 5,
                             Nome = "Lucas",
@@ -111,7 +111,7 @@ namespace SmartSchool.WebAPI.Migrations
                         {
                             Id = 6,
                             Ativo = true,
-                            DataIni = new DateTime(2026, 12, 15, 21, 10, 25, 257, DateTimeKind.Local).AddTicks(7645),
+                            DataIni = new DateTime(2026, 12, 17, 23, 42, 2, 429, DateTimeKind.Local).AddTicks(6195),
                             DataNasc = new DateTime(2005, 5, 28, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Matricula = 6,
                             Nome = "Pedro",
@@ -122,7 +122,7 @@ namespace SmartSchool.WebAPI.Migrations
                         {
                             Id = 7,
                             Ativo = true,
-                            DataIni = new DateTime(2026, 12, 15, 21, 10, 25, 257, DateTimeKind.Local).AddTicks(7647),
+                            DataIni = new DateTime(2026, 12, 17, 23, 42, 2, 429, DateTimeKind.Local).AddTicks(6197),
                             DataNasc = new DateTime(2005, 5, 28, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Matricula = 7,
                             Nome = "Paulo",
@@ -186,139 +186,139 @@ namespace SmartSchool.WebAPI.Migrations
                         {
                             AlunoId = 1,
                             DisciplinaId = 2,
-                            DataIni = new DateTime(2026, 12, 15, 21, 10, 25, 257, DateTimeKind.Local).AddTicks(9370)
+                            DataIni = new DateTime(2026, 12, 17, 23, 42, 2, 429, DateTimeKind.Local).AddTicks(8183)
                         },
                         new
                         {
                             AlunoId = 1,
                             DisciplinaId = 4,
-                            DataIni = new DateTime(2026, 12, 15, 21, 10, 25, 258, DateTimeKind.Local).AddTicks(191)
+                            DataIni = new DateTime(2026, 12, 17, 23, 42, 2, 429, DateTimeKind.Local).AddTicks(9425)
                         },
                         new
                         {
                             AlunoId = 1,
                             DisciplinaId = 5,
-                            DataIni = new DateTime(2026, 12, 15, 21, 10, 25, 258, DateTimeKind.Local).AddTicks(216)
+                            DataIni = new DateTime(2026, 12, 17, 23, 42, 2, 429, DateTimeKind.Local).AddTicks(9483)
                         },
                         new
                         {
                             AlunoId = 2,
                             DisciplinaId = 1,
-                            DataIni = new DateTime(2026, 12, 15, 21, 10, 25, 258, DateTimeKind.Local).AddTicks(219)
+                            DataIni = new DateTime(2026, 12, 17, 23, 42, 2, 429, DateTimeKind.Local).AddTicks(9486)
                         },
                         new
                         {
                             AlunoId = 2,
                             DisciplinaId = 2,
-                            DataIni = new DateTime(2026, 12, 15, 21, 10, 25, 258, DateTimeKind.Local).AddTicks(220)
+                            DataIni = new DateTime(2026, 12, 17, 23, 42, 2, 429, DateTimeKind.Local).AddTicks(9488)
                         },
                         new
                         {
                             AlunoId = 2,
                             DisciplinaId = 5,
-                            DataIni = new DateTime(2026, 12, 15, 21, 10, 25, 258, DateTimeKind.Local).AddTicks(225)
+                            DataIni = new DateTime(2026, 12, 17, 23, 42, 2, 429, DateTimeKind.Local).AddTicks(9495)
                         },
                         new
                         {
                             AlunoId = 3,
                             DisciplinaId = 1,
-                            DataIni = new DateTime(2026, 12, 15, 21, 10, 25, 258, DateTimeKind.Local).AddTicks(227)
+                            DataIni = new DateTime(2026, 12, 17, 23, 42, 2, 429, DateTimeKind.Local).AddTicks(9497)
                         },
                         new
                         {
                             AlunoId = 3,
                             DisciplinaId = 2,
-                            DataIni = new DateTime(2026, 12, 15, 21, 10, 25, 258, DateTimeKind.Local).AddTicks(229)
+                            DataIni = new DateTime(2026, 12, 17, 23, 42, 2, 429, DateTimeKind.Local).AddTicks(9498)
                         },
                         new
                         {
                             AlunoId = 3,
                             DisciplinaId = 3,
-                            DataIni = new DateTime(2026, 12, 15, 21, 10, 25, 258, DateTimeKind.Local).AddTicks(230)
+                            DataIni = new DateTime(2026, 12, 17, 23, 42, 2, 429, DateTimeKind.Local).AddTicks(9500)
                         },
                         new
                         {
                             AlunoId = 4,
                             DisciplinaId = 1,
-                            DataIni = new DateTime(2026, 12, 15, 21, 10, 25, 258, DateTimeKind.Local).AddTicks(234)
+                            DataIni = new DateTime(2026, 12, 17, 23, 42, 2, 429, DateTimeKind.Local).AddTicks(9504)
                         },
                         new
                         {
                             AlunoId = 4,
                             DisciplinaId = 4,
-                            DataIni = new DateTime(2026, 12, 15, 21, 10, 25, 258, DateTimeKind.Local).AddTicks(236)
+                            DataIni = new DateTime(2026, 12, 17, 23, 42, 2, 429, DateTimeKind.Local).AddTicks(9506)
                         },
                         new
                         {
                             AlunoId = 4,
                             DisciplinaId = 5,
-                            DataIni = new DateTime(2026, 12, 15, 21, 10, 25, 258, DateTimeKind.Local).AddTicks(238)
+                            DataIni = new DateTime(2026, 12, 17, 23, 42, 2, 429, DateTimeKind.Local).AddTicks(9507)
                         },
                         new
                         {
                             AlunoId = 5,
                             DisciplinaId = 4,
-                            DataIni = new DateTime(2026, 12, 15, 21, 10, 25, 258, DateTimeKind.Local).AddTicks(239)
+                            DataIni = new DateTime(2026, 12, 17, 23, 42, 2, 429, DateTimeKind.Local).AddTicks(9509)
                         },
                         new
                         {
                             AlunoId = 5,
                             DisciplinaId = 5,
-                            DataIni = new DateTime(2026, 12, 15, 21, 10, 25, 258, DateTimeKind.Local).AddTicks(241)
+                            DataIni = new DateTime(2026, 12, 17, 23, 42, 2, 429, DateTimeKind.Local).AddTicks(9510)
                         },
                         new
                         {
                             AlunoId = 6,
                             DisciplinaId = 1,
-                            DataIni = new DateTime(2026, 12, 15, 21, 10, 25, 258, DateTimeKind.Local).AddTicks(323)
+                            DataIni = new DateTime(2026, 12, 17, 23, 42, 2, 429, DateTimeKind.Local).AddTicks(9512)
                         },
                         new
                         {
                             AlunoId = 6,
                             DisciplinaId = 2,
-                            DataIni = new DateTime(2026, 12, 15, 21, 10, 25, 258, DateTimeKind.Local).AddTicks(326)
+                            DataIni = new DateTime(2026, 12, 17, 23, 42, 2, 429, DateTimeKind.Local).AddTicks(9514)
                         },
                         new
                         {
                             AlunoId = 6,
                             DisciplinaId = 3,
-                            DataIni = new DateTime(2026, 12, 15, 21, 10, 25, 258, DateTimeKind.Local).AddTicks(327)
+                            DataIni = new DateTime(2026, 12, 17, 23, 42, 2, 429, DateTimeKind.Local).AddTicks(9515)
                         },
                         new
                         {
                             AlunoId = 6,
                             DisciplinaId = 4,
-                            DataIni = new DateTime(2026, 12, 15, 21, 10, 25, 258, DateTimeKind.Local).AddTicks(331)
+                            DataIni = new DateTime(2026, 12, 17, 23, 42, 2, 429, DateTimeKind.Local).AddTicks(9519)
                         },
                         new
                         {
                             AlunoId = 7,
                             DisciplinaId = 1,
-                            DataIni = new DateTime(2026, 12, 15, 21, 10, 25, 258, DateTimeKind.Local).AddTicks(333)
+                            DataIni = new DateTime(2026, 12, 17, 23, 42, 2, 429, DateTimeKind.Local).AddTicks(9520)
                         },
                         new
                         {
                             AlunoId = 7,
                             DisciplinaId = 2,
-                            DataIni = new DateTime(2026, 12, 15, 21, 10, 25, 258, DateTimeKind.Local).AddTicks(335)
+                            DataIni = new DateTime(2026, 12, 17, 23, 42, 2, 429, DateTimeKind.Local).AddTicks(9522)
                         },
                         new
                         {
                             AlunoId = 7,
                             DisciplinaId = 3,
-                            DataIni = new DateTime(2026, 12, 15, 21, 10, 25, 258, DateTimeKind.Local).AddTicks(336)
+                            DataIni = new DateTime(2026, 12, 17, 23, 42, 2, 429, DateTimeKind.Local).AddTicks(9524)
                         },
                         new
                         {
                             AlunoId = 7,
                             DisciplinaId = 4,
-                            DataIni = new DateTime(2026, 12, 15, 21, 10, 25, 258, DateTimeKind.Local).AddTicks(338)
+                            DataIni = new DateTime(2026, 12, 17, 23, 42, 2, 429, DateTimeKind.Local).AddTicks(9525)
                         },
                         new
                         {
                             AlunoId = 7,
                             DisciplinaId = 5,
-                            DataIni = new DateTime(2026, 12, 15, 21, 10, 25, 258, DateTimeKind.Local).AddTicks(341)
+                            DataIni = new DateTime(2026, 12, 17, 23, 42, 2, 429, DateTimeKind.Local).AddTicks(9527)
                         });
                 });
 
@@ -359,6 +359,9 @@ namespace SmartSchool.WebAPI.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
+                    b.Property<bool>("Ativo")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<int>("CargaHoraria")
                         .HasColumnType("int");
 
@@ -388,6 +391,7 @@ namespace SmartSchool.WebAPI.Migrations
                         new
                         {
                             Id = 1,
+                            Ativo = true,
                             CargaHoraria = 0,
                             CursoId = 1,
                             Nome = "Matemática",
@@ -396,6 +400,7 @@ namespace SmartSchool.WebAPI.Migrations
                         new
                         {
                             Id = 2,
+                            Ativo = true,
                             CargaHoraria = 0,
                             CursoId = 3,
                             Nome = "Matemática",
@@ -404,6 +409,7 @@ namespace SmartSchool.WebAPI.Migrations
                         new
                         {
                             Id = 3,
+                            Ativo = true,
                             CargaHoraria = 0,
                             CursoId = 3,
                             Nome = "Física",
@@ -412,6 +418,7 @@ namespace SmartSchool.WebAPI.Migrations
                         new
                         {
                             Id = 4,
+                            Ativo = true,
                             CargaHoraria = 0,
                             CursoId = 1,
                             Nome = "Português",
@@ -420,6 +427,7 @@ namespace SmartSchool.WebAPI.Migrations
                         new
                         {
                             Id = 5,
+                            Ativo = true,
                             CargaHoraria = 0,
                             CursoId = 1,
                             Nome = "Inglês",
@@ -428,6 +436,7 @@ namespace SmartSchool.WebAPI.Migrations
                         new
                         {
                             Id = 6,
+                            Ativo = true,
                             CargaHoraria = 0,
                             CursoId = 2,
                             Nome = "Inglês",
@@ -436,6 +445,7 @@ namespace SmartSchool.WebAPI.Migrations
                         new
                         {
                             Id = 7,
+                            Ativo = true,
                             CargaHoraria = 0,
                             CursoId = 3,
                             Nome = "Inglês",
@@ -444,6 +454,7 @@ namespace SmartSchool.WebAPI.Migrations
                         new
                         {
                             Id = 8,
+                            Ativo = true,
                             CargaHoraria = 0,
                             CursoId = 1,
                             Nome = "Programação",
@@ -452,6 +463,7 @@ namespace SmartSchool.WebAPI.Migrations
                         new
                         {
                             Id = 9,
+                            Ativo = true,
                             CargaHoraria = 0,
                             CursoId = 2,
                             Nome = "Programação",
@@ -460,6 +472,7 @@ namespace SmartSchool.WebAPI.Migrations
                         new
                         {
                             Id = 10,
+                            Ativo = true,
                             CargaHoraria = 0,
                             CursoId = 3,
                             Nome = "Programação",
@@ -503,7 +516,7 @@ namespace SmartSchool.WebAPI.Migrations
                         {
                             Id = 1,
                             Ativo = true,
-                            DataIni = new DateTime(2026, 12, 15, 21, 10, 25, 253, DateTimeKind.Local).AddTicks(9216),
+                            DataIni = new DateTime(2026, 12, 17, 23, 42, 2, 425, DateTimeKind.Local).AddTicks(4626),
                             Nome = "Lauro",
                             Registro = 1,
                             Sobrenome = "Oliveira"
@@ -512,7 +525,7 @@ namespace SmartSchool.WebAPI.Migrations
                         {
                             Id = 2,
                             Ativo = true,
-                            DataIni = new DateTime(2026, 12, 15, 21, 10, 25, 255, DateTimeKind.Local).AddTicks(2519),
+                            DataIni = new DateTime(2026, 12, 17, 23, 42, 2, 426, DateTimeKind.Local).AddTicks(7629),
                             Nome = "Roberto",
                             Registro = 2,
                             Sobrenome = "Soares"
@@ -521,7 +534,7 @@ namespace SmartSchool.WebAPI.Migrations
                         {
                             Id = 3,
                             Ativo = true,
-                            DataIni = new DateTime(2026, 12, 15, 21, 10, 25, 255, DateTimeKind.Local).AddTicks(2613),
+                            DataIni = new DateTime(2026, 12, 17, 23, 42, 2, 426, DateTimeKind.Local).AddTicks(7703),
                             Nome = "Ronaldo",
                             Registro = 3,
                             Sobrenome = "Marconi"
@@ -530,7 +543,7 @@ namespace SmartSchool.WebAPI.Migrations
                         {
                             Id = 4,
                             Ativo = true,
-                            DataIni = new DateTime(2026, 12, 15, 21, 10, 25, 255, DateTimeKind.Local).AddTicks(2617),
+                            DataIni = new DateTime(2026, 12, 17, 23, 42, 2, 426, DateTimeKind.Local).AddTicks(7709),
                             Nome = "Rodrigo",
                             Registro = 4,
                             Sobrenome = "Carvalho"
@@ -539,7 +552,7 @@ namespace SmartSchool.WebAPI.Migrations
                         {
                             Id = 5,
                             Ativo = true,
-                            DataIni = new DateTime(2026, 12, 15, 21, 10, 25, 255, DateTimeKind.Local).AddTicks(2621),
+                            DataIni = new DateTime(2026, 12, 17, 23, 42, 2, 426, DateTimeKind.Local).AddTicks(7768),
                             Nome = "Alexandre",
                             Registro = 5,
                             Sobrenome = "Montanha"

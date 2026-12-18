@@ -33,6 +33,13 @@ namespace SmartSchool.WebAPI.Data
         //DISCIPLINAS
         Disciplina[] GetAllDisciplinas(bool includeProfessor = false);
         Disciplina GetDisciplinaById(int disciplinaId, bool includeProfessor = false);
+        Task<PageList<Disciplina>> GetAllDisciplinasAsync(PageParams pageParams, bool includeProfessor = false);
+        Task<Disciplina> GetDisciplinaByIdAsync(int disciplinaId, bool includeProfessor = false);
+        
+        Task<Curso[]> GetAllCursosAsync();
+        Task<AlunoDisciplina> GetAlunoDisciplinaAsync(int disciplinaId, int alunoId);
+
+
 
     } 
 

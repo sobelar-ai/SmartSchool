@@ -3,9 +3,8 @@ namespace SmartSchool.WebAPI.Helpers
     public class PageParams
     {
         public const int MaxPageSize = 50;
-        private int _pageSize = 10; // <-- O valor padrão 10 deve ficar aqui
-
         public int PageNumber { get; set; } = 1;
+        private int _pageSize = 5; // <-- O valor padrão 10 deve ficar aqui
 
         public int PageSize
         {
