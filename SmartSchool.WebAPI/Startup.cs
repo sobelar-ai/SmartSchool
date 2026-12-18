@@ -68,6 +68,7 @@ namespace SmartSchool.WebAPI
 
             services.AddSwaggerGen(options =>
             {
+                 options.CustomSchemaIds(type => type.FullName);
                 options.OrderActionsBy(apiDesc =>
                 {
                     var controller = apiDesc.ActionDescriptor.RouteValues["controller"];

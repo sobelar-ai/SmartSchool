@@ -1,5 +1,5 @@
 using System;
-
+using System.Collections.Generic;
 
 namespace SmartSchool.WebAPI.V1.Dtos
 {
@@ -18,7 +18,7 @@ namespace SmartSchool.WebAPI.V1.Dtos
         public int Idade { get; set; }
         public DateTime DataIni { get; set; }
         public bool Ativo { get; set; } = true;
-        
+        public IEnumerable<string> Cursos { get; set; }
         
     }
 }

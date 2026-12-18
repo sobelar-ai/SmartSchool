@@ -6,8 +6,10 @@ import { finalize } from 'rxjs';
 
 import { Professor } from '../../../models/professor';
 import { Aluno } from '../../../models/aluno';
+import { Disciplina } from '../../../models/disciplina';
 import { ProfessorService } from '../../../services/professor.service';
 import { AlunoService } from '../../../services/aluno.service';
+import { DisciplinaService } from '../../../services/disciplina.service';
 import { TituloComponent } from '../../shared/titulo/titulo.component';
 
 @Component({
@@ -23,17 +25,25 @@ export class ProfessorDetalheComponent implements OnInit {
   private fb = inject(FormBuilder);
   private professorService = inject(ProfessorService);
   private alunoService = inject(AlunoService);
+  private disciplinaService = inject(DisciplinaService);
   private toastr = inject(ToastrService);
 
   professor = signal<Professor | null>(null);
   alunos = signal<Aluno[]>([]);
+  todasDisciplinas = signal<Disciplina[]>([]);
+  disciplinaIdSelecionada = signal<number>(0);
+
   modalAlunosAberto = signal<boolean>(false);
   disciplinaSelecionada = signal<string>('');
   carregando = signal<boolean>(false);
+  salvandoDisciplina = signal<boolean>(false);
+
   professorForm!: FormGroup;
 
   ngOnInit(): void {
     this.criarForm();
+    this.carregarTodasDisciplinas();
+
     const id = Number(this.route.snapshot.paramMap.get('id'));
     if (id && id > 0) {
       this.carregarProfessor(id);
@@ -52,6 +62,27 @@ export class ProfessorDetalheComponent implements OnInit {
     });
   }
 
+      carregarTodasDisciplinas(): void {
+    this.disciplinaService.getAll(1, 100).subscribe({
+      next: (res: any) => {
+        const bruto = Array.isArray(res) ? res : (res?.result ?? res?.items ?? res?.body ?? []);
+        const lista = bruto.map((d: any) => ({
+          ...d,
+          id: Number(d.id ?? d.Id ?? 0),
+          nome: d.nome ?? d.Nome ?? '',
+          cargaHoraria: Number(d.cargaHoraria ?? d.CargaHoraria ?? 40),
+          cursoId: Number(d.cursoId ?? d.CursoId ?? 1),
+          professorId: Number(d.professorId ?? d.ProfessorId ?? 0),
+          ativo: d.ativo ?? d.Ativo ?? true
+        }));
+        this.todasDisciplinas.set(lista);
+      },
+      error: (erro) => console.error('Erro ao carregar disciplinas:', erro)
+    });
+  }
+
+
+
   carregarProfessor(id: number): void {
     this.carregando.set(true);
     this.professorService.getById(id)
@@ -69,12 +100,55 @@ export class ProfessorDetalheComponent implements OnInit {
       });
   }
 
+   vincularDisciplina(): void {
+    const profAtual = this.professor();
+    const discId = Number(this.disciplinaIdSelecionada());
+
+    if (!profAtual || profAtual.id === 0 || !discId) {
+      this.toastr.warning('Selecione uma disciplina válida.');
+      return;
+    }
+
+    const disciplinaEncontrada = this.todasDisciplinas().find(d => Number(d.id) === discId);
+    if (!disciplinaEncontrada) {
+      this.toastr.error('Disciplina não encontrada na lista.');
+      return;
+    }
+
+    this.salvandoDisciplina.set(true);
+
+    const payload: any = {
+      id: disciplinaEncontrada.id,
+      nome: disciplinaEncontrada.nome,
+      cargaHoraria: disciplinaEncontrada.cargaHoraria,
+      cursoId: disciplinaEncontrada.cursoId,
+      professorId: profAtual.id,
+      ativo: disciplinaEncontrada.ativo ?? true
+    };
+
+    this.disciplinaService.put(payload)
+      .pipe(finalize(() => this.salvandoDisciplina.set(false)))
+      .subscribe({
+        next: () => {
+          this.toastr.success('Disciplina vinculada ao professor!');
+          this.disciplinaIdSelecionada.set(0);
+          this.carregarProfessor(profAtual.id);
+          this.carregarTodasDisciplinas();
+        },
+        error: (erro) => {
+          console.error('Erro no PUT disciplina:', erro);
+          this.toastr.error('Erro ao vincular disciplina.');
+        }
+      });
+  }
+
+
   alunosDisciplina(disciplina: any): void {
     this.disciplinaSelecionada.set(disciplina.nome);
     this.alunoService.getByDisciplinaId(disciplina.id).subscribe({
       next: (listaAlunos: Aluno[]) => {
         this.alunos.set(listaAlunos);
-        this.modalAlunosAberto.set(true); // 👈 Abre o modal
+        this.modalAlunosAberto.set(true);
       },
       error: (erro) => {
         console.error(erro);
@@ -87,11 +161,11 @@ export class ProfessorDetalheComponent implements OnInit {
     this.modalAlunosAberto.set(false);
     this.alunos.set([]);
   }
-  irParaAluno(alunoId: number): void {
-  this.fecharModalAlunos();
-  this.router.navigate(['/alunos'], { queryParams: { id: alunoId } });
-}
 
+  irParaAluno(alunoId: number): void {
+    this.fecharModalAlunos();
+    this.router.navigate(['/alunos'], { queryParams: { id: alunoId } });
+  }
 
   salvarProfessor(): void {
     if (this.professorForm.invalid) return;

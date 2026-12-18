@@ -154,7 +154,26 @@ export class AlunosComponent implements OnInit {
 
     return Util.nomeConcat(disciplinasFiltradas);
   }
+      cursoConcat(aluno: any): string {
+    if (Array.isArray(aluno?.cursos) && aluno.cursos.length > 0) {
+      return aluno.cursos.join(', ');
+    }
 
+    if (aluno?.curso?.nome) {
+      return aluno.curso.nome;
+    }
+
+    const disciplinas = aluno?.disciplinas
+      ?? aluno?.alunosDisciplinas?.map((ad: any) => ad.disciplina)
+      ?? [];
+
+    const nomesCursos: string[] = disciplinas
+      .map((d: any) => d?.curso?.nome ?? d?.cursoNome)
+      .filter((nome: any) => Boolean(nome));
+
+    const cursosUnicos = [...new Set(nomesCursos)];
+    return cursosUnicos.length > 0 ? cursosUnicos.join(', ') : '-';
+  }
 
   professoresAluno(id: number): void {
     this.modalProfessoresAberto.set(true);

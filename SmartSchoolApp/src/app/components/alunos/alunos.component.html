@@ -133,6 +133,7 @@
                   <th scope="col">Visualizar</th>
                   <th scope="col">#</th>
                   <th scope="col">Nome Completo</th>
+                  <th scope="col">Curso</th>
                   <th scope="col">Telefone</th>
                   @if (!alunoSelecionado()) {
                     <th scope="col">Data de Nascimento</th>
@@ -151,6 +152,7 @@
                     </td>
                     <th scope="row">{{ aluno.id }}</th>
                     <td>{{ aluno.nome }} {{ aluno.sobrenome }}</td>
+                    <td>{{ cursoConcat(aluno) }}</td>
                     <td>{{ aluno.telefone }}</td>
                     @if (!alunoSelecionado()) {
                       <td>{{ aluno.dataNasc | date:'dd/MM/yyyy' }}</td>
@@ -172,7 +174,7 @@
                   </tr>
                 } @empty {
                   <tr>
-                    <td [attr.colspan]="alunoSelecionado() ? 5 : 7" class="text-center text-muted py-4">
+                    <td [attr.colspan]="alunoSelecionado() ? 6 : 8" class="text-center text-muted py-4">
                       Nenhum aluno encontrado.
                     </td>
                   </tr>

@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router'; // 1. Importe o RouterLink
+import { RouterLink } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { finalize } from 'rxjs';
 
@@ -7,12 +7,11 @@ import { Professor } from '../../models/professor';
 import { Disciplina } from '../../models/disciplina';
 import { ProfessorService } from '../../services/professor.service';
 import { TituloComponent } from '../shared/titulo/titulo.component';
-import { Util } from '../../util/util';
 
 @Component({
   selector: 'app-professores',
   standalone: true,
-  imports: [TituloComponent, RouterLink], // 2. Adicione RouterLink aqui
+  imports: [TituloComponent, RouterLink],
   templateUrl: './professores.component.html',
   styleUrl: './professores.component.css'
 })
@@ -24,72 +23,77 @@ export class ProfessoresComponent implements OnInit {
   professores = signal<Professor[]>([]);
   carregando = signal<boolean>(false);
 
+  paginaAtual = signal<number>(1);
+  itensPorPagina = signal<number>(10);
+  totalPaginas = signal<number>(1);
+
+  filtroNome = signal<string>('');
+  filtroAtivo = signal<string>('');
+
   ngOnInit(): void {
     this.carregarProfessores();
   }
 
-  paginaAtual = signal<number>(1);
-itensPorPagina = signal<number>(10);
-totalPaginas = signal<number>(1);
+  carregarProfessores(): void {
+    this.carregando.set(true);
 
-filtroNome = signal<string>('');
-filtroAtivo = signal<string>('');
+    this.professorService
+      .getAll(
+        this.paginaAtual(),
+        this.itensPorPagina(),
+        this.filtroNome(),
+        this.filtroAtivo()
+      )
+      .pipe(finalize(() => this.carregando.set(false)))
+      .subscribe({
+                next: (response: any) => {
+          const lista = Array.isArray(response)
+            ? response
+            : (response?.result ?? response?.items ?? response?.data ?? response?.body ?? []);
 
-carregarProfessores(): void {
-  this.carregando.set(true);
+          this.professores.set(lista);
 
-  this.professorService.getAll(
-    this.paginaAtual(),
-    this.itensPorPagina(),
-    this.filtroNome(),
-    this.filtroAtivo()
-  )
-    .pipe(finalize(() => this.carregando.set(false)))
-    .subscribe({
-      next: (resposta) => {
-        this.professores.set(resposta.result);
-        if (resposta.pagination) {
-          this.totalPaginas.set(resposta.pagination.totalPages);
-        }
-      },
-      error: (erro) => {
-        console.error(erro);
-        this.toastr.error('Não foi possível carregar os professores.');
-      }
-    });
-}
+          if (response?.pagination) {
+            this.totalPaginas.set(response.pagination.totalPages || 1);
+          } else if (response?.totalPages) {
+            this.totalPaginas.set(response.totalPages || 1);
+          } else if (response?.headers?.get('Pagination')) {
+            const paginacao = JSON.parse(response.headers.get('Pagination'));
+            this.totalPaginas.set(paginacao.totalPages || 1);
+          }
+        },
 
-filtrar(): void {
-  this.paginaAtual.set(1);
-  this.carregarProfessores();
-}
+      });
+  }
 
-limparFiltros(): void {
-  this.filtroNome.set('');
-  this.filtroAtivo.set('');
-  this.paginaAtual.set(1);
-  this.carregarProfessores();
-}
-
-mudarPagina(novaPagina: number): void {
-  if (novaPagina >= 1 && novaPagina <= this.totalPaginas()) {
-    this.paginaAtual.set(novaPagina);
+  filtrar(): void {
+    this.paginaAtual.set(1);
     this.carregarProfessores();
   }
-}
 
-alterarItensPorPagina(event: Event): void {
-  const select = event.target as HTMLSelectElement;
-  this.itensPorPagina.set(Number(select.value));
-  this.paginaAtual.set(1);
-  this.carregarProfessores();
-}
+  limparFiltros(): void {
+    this.filtroNome.set('');
+    this.filtroAtivo.set('');
+    this.paginaAtual.set(1);
+    this.carregarProfessores();
+  }
 
+  mudarPagina(novaPagina: number): void {
+    if (novaPagina >= 1 && novaPagina <= this.totalPaginas()) {
+      this.paginaAtual.set(novaPagina);
+      this.carregarProfessores();
+    }
+  }
+
+  alterarItensPorPagina(event: Event): void {
+    const valor = Number((event.target as HTMLSelectElement).value);
+    this.itensPorPagina.set(valor);
+    this.paginaAtual.set(1);
+    this.carregarProfessores();
+  }
 
   disciplinaConcat(disciplinas?: Disciplina[]): string {
-    if (!disciplinas || disciplinas.length === 0) {
-      return '';
-    }
-    return Util.nomeConcat(disciplinas);
+    if (!disciplinas || disciplinas.length === 0) return '';
+    return disciplinas.map(d => d.nome).join(', ');
   }
 }

@@ -52,19 +52,23 @@ namespace SmartSchool.WebAPI.Data
 
             return query.ToArray();
         }
-         public async Task<PageList<Aluno>> GetAllAlunosAsync(PageParams pageParams,
-                                             bool includeProfessor = false)
+        public async Task<PageList<Aluno>> GetAllAlunosAsync(PageParams pageParams,
+                                            bool includeProfessor = false)
         {
-            IQueryable<Aluno> query = _context.Alunos;
+            IQueryable<Aluno> query = _context.Alunos
+                .Include(a => a.AlunosDisciplinas)
+                    .ThenInclude(ad => ad.Disciplina)
+                        .ThenInclude(d => d.Curso);
 
             if (includeProfessor)
             {
                 query = query.Include(a => a.AlunosDisciplinas)
                              .ThenInclude(ad => ad.Disciplina)
-                             .ThenInclude(d => d.Professor);
+                                 .ThenInclude(d => d.Professor);
             }   
 
             query = query.AsNoTracking().OrderBy(a => a.Id);
+
 
             if (!string.IsNullOrEmpty(pageParams.Nome))
             {

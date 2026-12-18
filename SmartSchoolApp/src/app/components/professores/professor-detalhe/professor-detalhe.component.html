@@ -50,7 +50,44 @@
 
           @if (prof.id !== 0) {
             <div class="mb-4">
-              <label class="form-label fw-semibold">Disciplina</label>
+              <label class="form-label fw-semibold">Disciplinas do Professor</label>
+
+              <!-- Seletor de disciplina já existente -->
+              <div class="card card-body bg-light mb-3 p-3">
+                <div class="row g-2 align-items-end">
+                  <div class="col-md-9">
+                    <label class="form-label small fw-semibold mb-1">Nome da Disciplina</label>
+                    <select
+                      class="form-select form-select-sm"
+                      [value]="disciplinaIdSelecionada()"
+                      (change)="disciplinaIdSelecionada.set(+$any($event.target).value)"
+                    >
+                      <option [value]="0">Selecione uma disciplina...</option>
+                      @for (disc of todasDisciplinas(); track disc.id) {
+                        <option [value]="disc.id" [disabled]="disc.professorId === prof.id">
+                          {{ disc.nome }} {{ disc.professorId === prof.id ? '(Já vinculada)' : '' }}
+                        </option>
+                      }
+                    </select>
+                  </div>
+
+                  <div class="col-md-3">
+                    <button
+                      type="button"
+                      (click)="vincularDisciplina()"
+                      class="btn btn-sm btn-primary w-100"
+                      [disabled]="disciplinaIdSelecionada() === 0 || salvandoDisciplina()"
+                    >
+                      @if (salvandoDisciplina()) {
+                        <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+                      }
+                      Adicionar
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tabela de disciplinas vinculadas -->
               <table class="table table-hover align-middle border">
                 <thead class="table-light">
                   <tr>
@@ -66,7 +103,7 @@
                       <td>{{ disc.nome }}</td>
                       <td>
                         <button type="button" (click)="alunosDisciplina(disc)" class="btn btn-sm btn-outline-primary">
-                          alunos
+                          Alunos
                         </button>
                       </td>
                     </tr>

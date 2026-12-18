@@ -16,6 +16,15 @@ namespace SmartSchool.WebAPI.Helpers
                 .ForMember(
                     dest => dest.Idade,
                     opt => opt.MapFrom(src => src.DataNasc.GetCurrentAge())
+                )
+                .ForMember(
+                    dest => dest.Cursos,
+                    opt => opt.MapFrom(src => src.AlunosDisciplinas != null
+                        ? src.AlunosDisciplinas
+                            .Where(ad => ad.Disciplina != null && ad.Disciplina.Curso != null)
+                            .Select(ad => ad.Disciplina.Curso.Nome)
+                            .Distinct()
+                        : new List<string>())
                 );
             CreateMap<V1.Dtos.AlunoDto, Aluno>();
             
@@ -38,6 +47,15 @@ namespace SmartSchool.WebAPI.Helpers
                 .ForMember(
                     dest => dest.Idade, 
                     opt => opt.MapFrom(src => src.DataNasc.GetCurrentAge())
+                )
+                .ForMember(
+                    dest => dest.Cursos,
+                    opt => opt.MapFrom(src => src.AlunosDisciplinas != null
+                        ? src.AlunosDisciplinas
+                            .Where(ad => ad.Disciplina != null && ad.Disciplina.Curso != null)
+                            .Select(ad => ad.Disciplina.Curso.Nome)
+                            .Distinct()
+                        : new List<string>())
                 );
             CreateMap<V2.Dtos.AlunoDto, Aluno>();
             
