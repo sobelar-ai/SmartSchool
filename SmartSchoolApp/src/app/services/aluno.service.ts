@@ -1,23 +1,60 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable, map } from 'rxjs';
 import { Aluno } from '../models/aluno';
-import { environment } from '../../environments/environment'; // 👈 Importe o environment
+import { PaginatedResult } from '../models/Pagination';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AlunoService {
   private http = inject(HttpClient);
-  private baseUrl = `${environment.mainUrl}v1/aluno`; // 👈 Usa a URL base do environment
+  private baseUrl = `${environment.mainUrl}${environment.apiVersion}/aluno`;
 
-  getAll(): Observable<Aluno[]> {
-    return this.http.get<Aluno[]>(this.baseUrl);
+  getAll(
+    page?: number,
+    itemsPerPage?: number,
+    nome?: string,
+    matricula?: number | null,
+    ativo?: string
+  ): Observable<PaginatedResult<Aluno[]>> {
+    const paginatedResult: PaginatedResult<Aluno[]> = new PaginatedResult<Aluno[]>();
+    let params = new HttpParams();
+
+    if (page != null && itemsPerPage != null) {
+      params = params.append('pageNumber', page.toString());
+      params = params.append('pageSize', itemsPerPage.toString());
+    }
+
+    if (nome && nome.trim() !== '') {
+      params = params.append('nome', nome.trim());
+    }
+
+    if (matricula != null && matricula > 0) {
+      params = params.append('matricula', matricula.toString());
+    }
+
+    if (ativo && ativo !== '') {
+      params = params.append('ativo', ativo);
+    }
+
+    return this.http.get<Aluno[]>(this.baseUrl, { observe: 'response', params }).pipe(
+      map(response => {
+        paginatedResult.result = response.body || [];
+        const paginationHeader = response.headers.get('Pagination');
+        if (paginationHeader != null) {
+          paginatedResult.pagination = JSON.parse(paginationHeader);
+        }
+        return paginatedResult;
+      })
+    );
   }
 
   getById(id: number): Observable<Aluno> {
     return this.http.get<Aluno>(`${this.baseUrl}/${id}`);
   }
+
   getByProfessorId(professorId: number): Observable<Aluno[]> {
     return this.http.get<Aluno[]>(`${this.baseUrl}/byprofessor/${professorId}`);
   }
@@ -33,8 +70,12 @@ export class AlunoService {
   delete(id: number): Observable<string> {
     return this.http.delete(`${this.baseUrl}/${id}`, { responseType: 'text' });
   }
-    trocarEstado(id: number, ativo: boolean): Observable<any> {
+
+  trocarEstado(id: number, ativo: boolean): Observable<any> {
     return this.http.patch(`${this.baseUrl}/${id}/trocarEstado`, ativo);
   }
 
+  getByDisciplinaId(disciplinaId: number): Observable<Aluno[]> {
+    return this.http.get<Aluno[]>(`${this.baseUrl}/ByDisciplina/${disciplinaId}`);
+  }
 }

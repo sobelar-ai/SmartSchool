@@ -19,8 +19,11 @@ namespace SmartSchool.WebAPI.Data
         Aluno[] GetAllAlunos(bool includeProfessor = false);
         Aluno[] GetAllAlunosByDisciplina(int disciplinaId, bool includeProfessor = false);
         Aluno GetAlunoById(int alunoId, bool includeProfessor = false);
+        Aluno[] GetAllAlunosByDisciplinaId(int disciplinaId, bool includeProfessor = false);
 
         //PROFESSORES
+        Task<PageList<Professor>> GetAllProfessoresAsync(PageParams pageParams, bool includeAlunos = false);
+
         Professor[] GetAllProfessores(bool includeAlunos = false);
         Professor[] GetProfessorsByAlunoId(int alunoId, bool includeAlunos = false);
 

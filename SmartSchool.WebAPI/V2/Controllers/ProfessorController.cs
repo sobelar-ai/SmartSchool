@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks; 
+using SmartSchool.WebAPI.Helpers;
 using AutoMapper;
 using Microsoft.AspNetCore.Mvc;
 using SmartSchool.WebAPI.Data;
@@ -40,11 +42,16 @@ namespace SmartSchool.WebAPI.V2.Controllers
         /// </summary>
         /// <returns></returns>
         [HttpGet]
-        public IActionResult Get()
+        public async Task<IActionResult> Get([FromQuery] PageParams pageParams)
         {
-            var professores = _repo.GetAllProfessores(true);
-            return Ok(_mapper.Map<IEnumerable<ProfessorDto>>(professores));
+            var professores = await _repo.GetAllProfessoresAsync(pageParams, true);
+            var professoresResult = _mapper.Map<IEnumerable<ProfessorDto>>(professores);
+
+            Response.AddPagination(professores.CurrentPage, professores.PageSize, professores.TotalCount, professores.TotalPages);
+
+            return Ok(professoresResult);
         }
+
 
         /// <summary>
         /// 
@@ -59,6 +66,18 @@ namespace SmartSchool.WebAPI.V2.Controllers
             
         }
 
+        [HttpGet("{id}")]
+        public IActionResult GetById(int id)
+        {
+            var professor = _repo.GetProfessorById(id, true);
+            if (professor == null) return BadRequest("O Professor não foi encontrado");
+
+            var professorDto = _mapper.Map<ProfessorDto>(professor);
+
+            return Ok(professorDto);
+        }
+
+
         /// <summary>
         /// Método responsável por retornar todos os professores de um aluno específico
         /// </summary>
@@ -67,12 +86,12 @@ namespace SmartSchool.WebAPI.V2.Controllers
         [HttpGet("byaluno/{alunoId}")]
         public IActionResult GetByAlunoId(int alunoId)
         {
-            var professores = _repo.GetAllProfessores(true)
-                .Where(p => p.Disciplinas != null && 
-                            p.Disciplinas.Any(d => d.AlunosDisciplinas != null && 
-                                                   d.AlunosDisciplinas.Any(ad => ad.AlunoId == alunoId)));
-
-            return Ok(_mapper.Map<IEnumerable<ProfessorDto>>(professores));
+            var Professores = _repo.GetProfessorsByAlunoId(alunoId, true);
+            if (Professores == null) return BadRequest("Professores não encontrados");
+            {
+                return Ok(_mapper.Map<IEnumerable<ProfessorDto>>(Professores));    
+            }
+            
         }
 
        /// <summary>

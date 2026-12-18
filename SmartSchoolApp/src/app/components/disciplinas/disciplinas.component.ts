@@ -62,7 +62,7 @@ export class DisciplinasComponent implements OnInit {
 
   carregarProfessores(): void {
     this.professorService.getAll().subscribe({
-      next: (dados) => this.professores.set(dados),
+      next: (dados) => this.professores.set(dados.result),
       error: (erro) => console.error('Erro ao carregar professores:', erro)
     });
   }

@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
+using SmartSchool.WebAPI.Helpers;
 using AutoMapper;
 using Microsoft.AspNetCore.Mvc;
 using SmartSchool.WebAPI.Data;
@@ -40,10 +42,14 @@ namespace SmartSchool.WebAPI.V1.Controllers
         /// </summary>
         /// <returns></returns>
         [HttpGet]
-        public IActionResult Get()
+        public async Task<IActionResult> Get([FromQuery] PageParams pageParams)
         {
-            var professores = _repo.GetAllProfessores(true);
-            return Ok(_mapper.Map<IEnumerable<ProfessorDto>>(professores));
+            var professores = await _repo.GetAllProfessoresAsync(pageParams, true);
+            var professoresResult = _mapper.Map<IEnumerable<ProfessorDto>>(professores);
+
+            Response.AddPagination(professores.CurrentPage, professores.PageSize, professores.TotalCount, professores.TotalPages);
+
+            return Ok(professoresResult);
         }
 
         /// <summary>

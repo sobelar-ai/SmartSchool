@@ -28,22 +28,63 @@ export class ProfessoresComponent implements OnInit {
     this.carregarProfessores();
   }
 
-  carregarProfessores(): void {
-    this.carregando.set(true);
+  paginaAtual = signal<number>(1);
+itensPorPagina = signal<number>(10);
+totalPaginas = signal<number>(1);
 
-    this.professorService.getAll()
-      .pipe(finalize(() => this.carregando.set(false)))
-      .subscribe({
-        next: (dados: any) => {
-          this.professores.set(dados.result ?? dados);
-          this.toastr.success('Professores foram carregados com sucesso!');
-        },
-        error: (error: any) => {
-          this.toastr.error('Professores não carregados!');
-          console.error(error);
+filtroNome = signal<string>('');
+filtroAtivo = signal<string>('');
+
+carregarProfessores(): void {
+  this.carregando.set(true);
+
+  this.professorService.getAll(
+    this.paginaAtual(),
+    this.itensPorPagina(),
+    this.filtroNome(),
+    this.filtroAtivo()
+  )
+    .pipe(finalize(() => this.carregando.set(false)))
+    .subscribe({
+      next: (resposta) => {
+        this.professores.set(resposta.result);
+        if (resposta.pagination) {
+          this.totalPaginas.set(resposta.pagination.totalPages);
         }
-      });
+      },
+      error: (erro) => {
+        console.error(erro);
+        this.toastr.error('Não foi possível carregar os professores.');
+      }
+    });
+}
+
+filtrar(): void {
+  this.paginaAtual.set(1);
+  this.carregarProfessores();
+}
+
+limparFiltros(): void {
+  this.filtroNome.set('');
+  this.filtroAtivo.set('');
+  this.paginaAtual.set(1);
+  this.carregarProfessores();
+}
+
+mudarPagina(novaPagina: number): void {
+  if (novaPagina >= 1 && novaPagina <= this.totalPaginas()) {
+    this.paginaAtual.set(novaPagina);
+    this.carregarProfessores();
   }
+}
+
+alterarItensPorPagina(event: Event): void {
+  const select = event.target as HTMLSelectElement;
+  this.itensPorPagina.set(Number(select.value));
+  this.paginaAtual.set(1);
+  this.carregarProfessores();
+}
+
 
   disciplinaConcat(disciplinas?: Disciplina[]): string {
     if (!disciplinas || disciplinas.length === 0) {

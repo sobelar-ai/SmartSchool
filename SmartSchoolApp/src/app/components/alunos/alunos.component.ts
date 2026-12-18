@@ -1,9 +1,10 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { finalize } from 'rxjs';
+
 import { TituloComponent } from '../shared/titulo/titulo.component';
 import { AlunoService } from '../../services/aluno.service';
 import { ProfessorService } from '../../services/professor.service';
@@ -13,12 +14,14 @@ import { Professor } from '../../models/professor';
 @Component({
   selector: 'app-alunos',
   standalone: true,
-  imports: [TituloComponent, ReactiveFormsModule, DatePipe, RouterLink],
+  imports: [TituloComponent, ReactiveFormsModule, DatePipe],
   templateUrl: './alunos.component.html',
   styleUrl: './alunos.component.css'
 })
 export class AlunosComponent implements OnInit {
   private fb = inject(FormBuilder);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
   private alunoService = inject(AlunoService);
   private professorService = inject(ProfessorService);
   private toastr = inject(ToastrService);
@@ -29,6 +32,15 @@ export class AlunosComponent implements OnInit {
   carregando = signal<boolean>(false);
   alunoForm!: FormGroup;
 
+  // Signals de Paginação e Filtros
+  paginaAtual = signal<number>(1);
+  itensPorPagina = signal<number>(10);
+  totalPaginas = signal<number>(1);
+
+  filtroNome = signal<string>('');
+  filtroMatricula = signal<number | null>(null);
+  filtroAtivo = signal<string>('');
+
   // Signals para o Modal de Professores
   modalProfessoresAberto = signal<boolean>(false);
   professoresDoAluno = signal<Professor[]>([]);
@@ -36,6 +48,77 @@ export class AlunosComponent implements OnInit {
 
   ngOnInit(): void {
     this.criarForm();
+    this.carregarAlunos();
+
+    this.route.queryParams.subscribe(params => {
+      const alunoId = Number(params['id']);
+      if (alunoId) {
+        this.alunoSelect(alunoId);
+      }
+    });
+  }
+
+  criarForm(): void {
+    this.alunoForm = this.fb.group({
+      id: [0],
+      nome: ['', Validators.required],
+      sobrenome: ['', Validators.required],
+      telefone: ['', Validators.required],
+      matricula: [''],
+      dataNasc: ['', Validators.required],
+      ativo: [true]
+    });
+  }
+
+  carregarAlunos(): void {
+    this.carregando.set(true);
+
+    this.alunoService.getAll(
+      this.paginaAtual(),
+      this.itensPorPagina(),
+      this.filtroNome(),
+      this.filtroMatricula(),
+      this.filtroAtivo()
+    )
+      .pipe(finalize(() => this.carregando.set(false)))
+      .subscribe({
+        next: (resposta) => {
+          this.alunos.set(resposta.result);
+          if (resposta.pagination) {
+            this.totalPaginas.set(resposta.pagination.totalPages);
+          }
+        },
+        error: (erro) => {
+          console.error(erro);
+          this.toastr.error('Não foi possível carregar os alunos.');
+        }
+      });
+  }
+
+  filtrar(): void {
+    this.paginaAtual.set(1);
+    this.carregarAlunos();
+  }
+
+  limparFiltros(): void {
+    this.filtroNome.set('');
+    this.filtroMatricula.set(null);
+    this.filtroAtivo.set('');
+    this.paginaAtual.set(1);
+    this.carregarAlunos();
+  }
+
+  mudarPagina(novaPagina: number): void {
+    if (novaPagina >= 1 && novaPagina <= this.totalPaginas()) {
+      this.paginaAtual.set(novaPagina);
+      this.carregarAlunos();
+    }
+  }
+
+  alterarItensPorPagina(event: Event): void {
+    const select = event.target as HTMLSelectElement;
+    this.itensPorPagina.set(Number(select.value));
+    this.paginaAtual.set(1);
     this.carregarAlunos();
   }
 
@@ -62,36 +145,6 @@ export class AlunosComponent implements OnInit {
     this.modalProfessoresAberto.set(false);
   }
 
-  criarForm(): void {
-    this.alunoForm = this.fb.group({
-      id: [0],
-      nome: ['', Validators.required],
-      sobrenome: ['', Validators.required],
-      telefone: ['', Validators.required],
-      matricula: [''],
-      dataNasc: ['', Validators.required],
-      ativo: [true]
-    });
-  }
-
-  carregarAlunos(): void {
-    this.carregando.set(true);
-
-    this.alunoService.getAll()
-      .pipe(finalize(() => this.carregando.set(false)))
-      .subscribe({
-        next: (dados) => {
-          this.alunos.set(dados);
-          this.toastr.success('Alunos foram carregados com sucesso!');
-        },
-        error: (erro) => {
-          console.error(erro);
-          this.toastr.error('Não foi possível carregar os alunos.');
-        }
-      });
-  }
-
-  // Busca o aluno atualizado na API pelo ID (ou aceita o objeto Aluno) e preenche o formulário
   alunoSelect(alunoOuId: Aluno | number): void {
     const id = typeof alunoOuId === 'number' ? alunoOuId : alunoOuId.id;
     this.carregando.set(true);
@@ -106,12 +159,11 @@ export class AlunosComponent implements OnInit {
             ? new Date(alunoReturn.dataNasc).toISOString().split('T')[0]
             : '';
 
-         this.alunoForm.patchValue({
+          this.alunoForm.patchValue({
             ...alunoReturn,
             dataNasc: dataFormatada
           });
 
-          // 👇 Congela todos os campos se o aluno estiver desativado
           if (!alunoReturn.ativo) {
             this.alunoForm.disable();
           } else {
@@ -128,12 +180,17 @@ export class AlunosComponent implements OnInit {
   alunoNovo(): void {
     const novo: Aluno = { id: 0, nome: '', sobrenome: '', telefone: '', dataNasc: '', ativo: true };
     this.alunoSelecionado.set(novo);
-    this.alunoForm.enable(); // 👇 Garante que o formulário venha habilitado para novo cadastro
+    this.alunoForm.enable();
     this.alunoForm.reset(novo);
   }
 
   voltar(): void {
     this.alunoSelecionado.set(null);
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { id: null },
+      queryParamsHandling: 'merge'
+    });
   }
 
   salvarAluno(): void {
@@ -171,7 +228,7 @@ export class AlunosComponent implements OnInit {
       });
   }
 
-    trocarEstadoAluno(aluno: Aluno): void {
+  trocarEstadoAluno(aluno: Aluno): void {
     const novoEstado = !aluno.ativo;
     this.carregando.set(true);
 
@@ -188,6 +245,7 @@ export class AlunosComponent implements OnInit {
         }
       });
   }
+
   excluirAluno(aluno: Aluno): void {
     const confirmou = confirm(`Tem certeza que deseja excluir permanentemente o aluno ${aluno.nome} ${aluno.sobrenome}?`);
     if (!confirmou) return;
@@ -210,5 +268,4 @@ export class AlunosComponent implements OnInit {
         }
       });
   }
-
 }

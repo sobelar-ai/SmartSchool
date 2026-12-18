@@ -5,7 +5,9 @@ import { ToastrService } from 'ngx-toastr';
 import { finalize } from 'rxjs';
 
 import { Professor } from '../../../models/professor';
+import { Aluno } from '../../../models/aluno';
 import { ProfessorService } from '../../../services/professor.service';
+import { AlunoService } from '../../../services/aluno.service';
 import { TituloComponent } from '../../shared/titulo/titulo.component';
 
 @Component({
@@ -20,9 +22,13 @@ export class ProfessorDetalheComponent implements OnInit {
   private router = inject(Router);
   private fb = inject(FormBuilder);
   private professorService = inject(ProfessorService);
+  private alunoService = inject(AlunoService);
   private toastr = inject(ToastrService);
 
   professor = signal<Professor | null>(null);
+  alunos = signal<Aluno[]>([]);
+  modalAlunosAberto = signal<boolean>(false);
+  disciplinaSelecionada = signal<string>('');
   carregando = signal<boolean>(false);
   professorForm!: FormGroup;
 
@@ -62,10 +68,29 @@ export class ProfessorDetalheComponent implements OnInit {
         }
       });
   }
-    alunosDisciplina(disciplinaId: number): void {
-    console.log('Disciplina selecionada:', disciplinaId);
-    // Aqui abriremos o modal de alunos desta disciplina
+
+  alunosDisciplina(disciplina: any): void {
+    this.disciplinaSelecionada.set(disciplina.nome);
+    this.alunoService.getByDisciplinaId(disciplina.id).subscribe({
+      next: (listaAlunos: Aluno[]) => {
+        this.alunos.set(listaAlunos);
+        this.modalAlunosAberto.set(true); // 👈 Abre o modal
+      },
+      error: (erro) => {
+        console.error(erro);
+        this.toastr.error('Erro ao carregar os alunos da disciplina.');
+      }
+    });
   }
+
+  fecharModalAlunos(): void {
+    this.modalAlunosAberto.set(false);
+    this.alunos.set([]);
+  }
+  irParaAluno(alunoId: number): void {
+  this.fecharModalAlunos();
+  this.router.navigate(['/alunos'], { queryParams: { id: alunoId } });
+}
 
 
   salvarProfessor(): void {

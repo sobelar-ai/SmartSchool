@@ -1,47 +1,136 @@
-<div class="row">
-  <div class="col-12">
-    <app-titulo [titulo]="titulo">
-      <a routerLink="/professor/0" class="btn btn-sm btn-success">Cadastrar Professor</a>
-    </app-titulo>
+<div class="container mt-3">
+  <div class="row">
+    <div class="col-12">
+      <app-titulo [titulo]="titulo">
+        <a routerLink="/professor/0" class="btn btn-sm btn-success">Cadastrar Professor</a>
+      </app-titulo>
 
-    @if (carregando() && professores().length === 0) {
-      <div class="d-flex flex-column align-items-center justify-content-center my-5">
-        <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
-          <span class="visually-hidden">Carregando...</span>
+      <!-- Info de Paginação e Itens por Página (Abaixo de "Cadastrar Professor") -->
+      @if (totalPaginas() > 1 || professores().length > 0) {
+        <div class="d-flex justify-content-end align-items-center gap-2 mb-3">
+          <span class="text-muted small">
+            Página <strong>{{ paginaAtual() }}</strong> de <strong>{{ totalPaginas() }}</strong>
+          </span>
+          <select class="form-select form-select-sm w-auto" (change)="alterarItensPorPagina($event)">
+            <option value="5" [selected]="itensPorPagina() === 5">5 por página</option>
+            <option value="10" [selected]="itensPorPagina() === 10">10 por página</option>
+            <option value="20" [selected]="itensPorPagina() === 20">20 por página</option>
+            <option value="50" [selected]="itensPorPagina() === 50">50 por página</option>
+          </select>
         </div>
-        <span class="mt-2 text-muted">Carregando professores...</span>
+      }
+
+      <!-- Barra de Filtros -->
+      <div class="card card-body bg-light mb-3 p-3 shadow-sm">
+        <div class="row g-2 align-items-end">
+          <div class="col-md-7">
+            <label class="form-label small fw-semibold mb-1">Nome ou Sobrenome</label>
+            <input
+              type="text"
+              class="form-control form-control-sm"
+              placeholder="Buscar por nome..."
+              [value]="filtroNome()"
+              (input)="filtroNome.set($any($event.target).value)"
+              (keyup.enter)="filtrar()"
+            />
+          </div>
+
+          <div class="col-md-3">
+            <label class="form-label small fw-semibold mb-1">Status</label>
+            <select
+              class="form-select form-select-sm"
+              [value]="filtroAtivo()"
+              (change)="filtroAtivo.set($any($event.target).value); filtrar()"
+            >
+              <option value="">Todos</option>
+              <option value="true">Ativos</option>
+              <option value="false">Inativos</option>
+            </select>
+          </div>
+
+          <div class="col-md-2 d-flex gap-1">
+            <button type="button" class="btn btn-sm btn-primary w-100" (click)="filtrar()">
+              Buscar
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="limparFiltros()" title="Limpar filtros">
+              Limpar
+            </button>
+          </div>
+        </div>
       </div>
-    } @else {
-      <table class="table table-hover align-middle shadow-sm">
-        <thead class="table-light">
-          <tr>
-            <th>Visualizar</th>
-            <th scope="col">#</th>
-            <th scope="col">Nome Completo</th>
-            <th scope="col">Disciplina</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (prof of professores(); track prof.id) {
-            <tr>
-              <td>
-                <a [routerLink]="['/professor', prof.id]" class="text-dark btn btn-sm btn-outline-warning">
-                  Detalhe
-                </a>
-              </td>
-              <th scope="row">{{ prof.id }}</th>
-              <td>{{ prof.nome }} {{ prof.sobrenome }}</td>
-              <td>{{ disciplinaConcat(prof.disciplinas) }}</td>
-            </tr>
-          } @empty {
-            <tr>
-              <td colspan="4" class="text-center text-muted py-4">
-                Nenhum professor encontrado na lista.
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    }
+
+      @if (carregando() && professores().length === 0) {
+        <div class="d-flex flex-column align-items-center justify-content-center my-5">
+          <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+            <span class="visually-hidden">Carregando...</span>
+          </div>
+          <span class="mt-2 text-muted">Carregando professores...</span>
+        </div>
+      } @else {
+        <div class="table-responsive">
+          <table class="table table-hover align-middle shadow-sm">
+            <thead class="table-light">
+              <tr>
+                <th>Visualizar</th>
+                <th scope="col">#</th>
+                <th scope="col">Nome Completo</th>
+                <th scope="col">Disciplina</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (prof of professores(); track prof.id) {
+                <tr>
+                  <td>
+                    <a [routerLink]="['/professor', prof.id]" class="text-dark btn btn-sm btn-outline-warning">
+                      Detalhe
+                    </a>
+                  </td>
+                  <th scope="row">{{ prof.id }}</th>
+                  <td>{{ prof.nome }} {{ prof.sobrenome }}</td>
+                  <td>{{ disciplinaConcat(prof.disciplinas) }}</td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="4" class="text-center text-muted py-4">
+                    Nenhum professor encontrado na lista.
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Botões de Navegação de Página (Rodapé da Tabela) -->
+        @if (totalPaginas() > 1) {
+          <nav aria-label="Navegação de páginas" class="d-flex justify-content-end mt-3">
+            <ul class="pagination pagination-sm mb-0">
+              <li class="page-item" [class.disabled]="paginaAtual() === 1">
+                <button type="button" class="page-link" (click)="mudarPagina(1)">
+                  &laquo;
+                </button>
+              </li>
+              <li class="page-item" [class.disabled]="paginaAtual() === 1">
+                <button type="button" class="page-link" (click)="mudarPagina(paginaAtual() - 1)">
+                  Anterior
+                </button>
+              </li>
+              <li class="page-item active">
+                <span class="page-link">{{ paginaAtual() }}</span>
+              </li>
+              <li class="page-item" [class.disabled]="paginaAtual() === totalPaginas()">
+                <button type="button" class="page-link" (click)="mudarPagina(paginaAtual() + 1)">
+                  Próxima
+                </button>
+              </li>
+              <li class="page-item" [class.disabled]="paginaAtual() === totalPaginas()">
+                <button type="button" class="page-link" (click)="mudarPagina(totalPaginas())">
+                  &raquo;
+                </button>
+              </li>
+            </ul>
+          </nav>
+        }
+      }
+    </div>
   </div>
 </div>

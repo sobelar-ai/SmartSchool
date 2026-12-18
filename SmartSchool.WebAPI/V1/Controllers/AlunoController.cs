@@ -70,6 +70,14 @@ namespace SmartSchool.WebAPI.V1.Controllers
             return Ok(alunoDto);
         }
 
+        [HttpGet("ByDisciplina/{disciplinaId}")]
+        public IActionResult GetByDisciplinaId(int disciplinaId)
+        {
+            var result = _repo.GetAllAlunosByDisciplinaId(disciplinaId, false);
+            return Ok(_mapper.Map<IEnumerable<AlunoDto>>(result));
+        }
+
+
         /// <summary>
         /// Método responsável para retornar todos os meus alunos (com filtro opcional)
         /// </summary>

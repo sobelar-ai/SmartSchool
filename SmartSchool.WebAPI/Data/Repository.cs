@@ -132,6 +132,24 @@ namespace SmartSchool.WebAPI.Data
 
             return query.FirstOrDefault();
         }
+        public Aluno[] GetAllAlunosByDisciplinaId(int disciplinaId, bool includeProfessor = false)
+        {
+            IQueryable<Aluno> query = _context.Alunos;
+
+            if (includeProfessor)
+            {
+                query = query.Include(a => a.AlunosDisciplinas)
+                            .ThenInclude(ad => ad.Disciplina)
+                            .ThenInclude(d => d.Professor);
+            }
+
+            query = query.AsNoTracking()
+                        .OrderBy(a => a.Id)
+                        .Where(aluno => aluno.AlunosDisciplinas.Any(ad => ad.DisciplinaId == disciplinaId));
+
+            return query.ToArray();
+        }
+
 
         public Professor[] GetAllProfessores(bool includeAlunos = false)
         {
@@ -148,6 +166,34 @@ namespace SmartSchool.WebAPI.Data
 
             return query.ToArray();
         }
+        public async Task<PageList<Professor>> GetAllProfessoresAsync(PageParams pageParams, bool includeAlunos = false)
+{
+    IQueryable<Professor> query = _context.Professores;
+
+    if (includeAlunos)
+    {
+        query = query.Include(p => p.Disciplinas)
+                     .ThenInclude(d => d.AlunosDisciplinas)
+                     .ThenInclude(ad => ad.Aluno);
+    }
+
+    query = query.AsNoTracking().OrderBy(p => p.Id);
+
+    if (!string.IsNullOrEmpty(pageParams.Nome))
+    {
+        query = query.Where(prof => prof.Nome.ToUpper().Contains(pageParams.Nome.ToUpper()) ||
+                                    prof.Sobrenome.ToUpper().Contains(pageParams.Nome.ToUpper()));
+    }
+
+    if (!string.IsNullOrEmpty(pageParams.Ativo))
+    {
+        bool isAtivo = pageParams.Ativo.ToLower() == "true" || pageParams.Ativo == "1";
+        query = query.Where(prof => prof.Ativo == isAtivo);
+    }
+
+    return await PageList<Professor>.CreateAsync(query, pageParams.PageNumber, pageParams.PageSize);
+}
+
 
         public Professor[] GetAllProfessoresByDisciplinaId(int disciplinaId, bool includeAlunos = false)
         {

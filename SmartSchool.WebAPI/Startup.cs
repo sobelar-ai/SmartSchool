@@ -10,8 +10,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Microsoft.OpenApi.Models;
+using Microsoft.Extensions.Options;
 using SmartSchool.WebAPI.Data;
+using Swashbuckle.AspNetCore.SwaggerGen;
 
 namespace SmartSchool.WebAPI
 {
@@ -24,12 +25,12 @@ namespace SmartSchool.WebAPI
         {
             Configuration = configuration;
         }
+
         /// <summary>
         /// 
         /// </summary>
         public IConfiguration Configuration { get; }
 
-        // This method gets called by the runtime. Use this method to add services to the container.
         /// <summary>
         /// 
         /// </summary>
@@ -40,17 +41,14 @@ namespace SmartSchool.WebAPI
                 context => context.UseMySql(Configuration.GetConnectionString("MySqlConnection"))
             );
 
-            services.AddCors(); // <-- Adicione aqui
+            services.AddCors();
 
             services.AddControllers()
-                    .AddNewtonsoftJson(options => options.SerializerSettings.ReferenceLoopHandling = 
+                    .AddNewtonsoftJson(options => options.SerializerSettings.ReferenceLoopHandling =
                                                           Newtonsoft.Json.ReferenceLoopHandling.Ignore);
 
-
             services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
-                                                                   
-            //services.AddSingleton<IRepository, Repository>();
-            //services.AddTransient<IRepository, Repository>(); 
+
             services.AddScoped<IRepository, Repository>();
 
             services.AddVersionedApiExplorer(options =>
@@ -65,85 +63,63 @@ namespace SmartSchool.WebAPI
                 options.ReportApiVersions = true;
             });
 
-            var apiProviderDescription = services.BuildServiceProvider()
-                                                 .GetService<IApiVersionDescriptionProvider>(); 
+            // Registra a configuração das versões do Swagger sem chamar BuildServiceProvider()
+            services.AddTransient<IConfigureOptions<SwaggerGenOptions>, ConfigureSwaggerOptions>();
 
             services.AddSwaggerGen(options =>
             {
                 options.OrderActionsBy(apiDesc =>
-    {
-        var controller = apiDesc.ActionDescriptor.RouteValues["controller"];
-        
-        var ordemVerbo = apiDesc.HttpMethod switch
-        {
-            "GET" => "1",
-            "POST" => "2",
-            "PUT" => "3",
-            "PATCH" => "4",
-            "DELETE" => "5",
-            _ => "6"
-        };
-
-        return $"{controller}_{ordemVerbo}_{apiDesc.RelativePath}";
-    });
-
-                foreach (var description in apiProviderDescription.ApiVersionDescriptions)
                 {
-                    options.SwaggerDoc(description.GroupName, new OpenApiInfo()
+                    var controller = apiDesc.ActionDescriptor.RouteValues["controller"];
+
+                    var ordemVerbo = apiDesc.HttpMethod switch
                     {
-                        Title = $"SmartSchool API {description.ApiVersion}",
-                        Version = description.ApiVersion.ToString(),
-                        Description = "API de SmartSchool",
-                        TermsOfService = new Uri("https://www.google.com"),
-                        License = new OpenApiLicense
-                        {
-                            Name = "SmartSchool License",
-                            Url = new Uri("https://www.google.com")
-                        },
-                         Contact = new OpenApiContact
-                        {
-                            Name = "SmartSchool Contact",
-                            Email = "Exemplo",
-                            Url = new Uri("https://www.google.com")
-                        }    
-                    });
-                }   
+                        "GET" => "1",
+                        "POST" => "2",
+                        "PUT" => "3",
+                        "PATCH" => "4",
+                        "DELETE" => "5",
+                        _ => "6"
+                    };
 
-            var xmlCommentsFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
-            var xmlCommentsFullPath = Path.Combine(AppContext.BaseDirectory, xmlCommentsFile);
+                    return $"{controller}_{ordemVerbo}_{apiDesc.RelativePath}";
+                });
 
-            options.IncludeXmlComments(xmlCommentsFullPath);
+                var xmlCommentsFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
+                var xmlCommentsFullPath = Path.Combine(AppContext.BaseDirectory, xmlCommentsFile);
 
+                options.IncludeXmlComments(xmlCommentsFullPath);
             });
-
         }
+
         /// <summary>
         /// 
         /// </summary>
         /// <param name="app"></param>
         /// <param name="env"></param>
         /// <param name="apiProviderDescription"></param>
-         /// <param name="context"></param>
-        public void Configure(IApplicationBuilder app, 
+        /// <param name="context"></param>
+        public void Configure(IApplicationBuilder app,
                               IWebHostEnvironment env,
                               IApiVersionDescriptionProvider apiProviderDescription,
                               SmartContext context)
         {
-
-            context.Database.Migrate(); // <-- Cria/atualiza as tabelas no MySQL
+            context.Database.Migrate();
 
             if (env.IsDevelopment())
             {
                 app.UseDeveloperExceptionPage();
             }
 
-            // app.UseHttpsRedirection();
-
             app.UseRouting();
 
-            app.UseCors(x => x.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader());
+            app.UseCors(x => x.AllowAnyOrigin()
+                  .AllowAnyMethod()
+                  .AllowAnyHeader()
+                  .WithExposedHeaders("Pagination"));
 
-            app.UseStaticFiles(); // <-- OBRIGATÓRIO para o .NET conseguir ler a pasta wwwroot!
+
+            app.UseStaticFiles();
 
             app.UseSwagger();
 
@@ -151,13 +127,12 @@ namespace SmartSchool.WebAPI
             {
                 foreach (var description in apiProviderDescription.ApiVersionDescriptions)
                 {
-                    options.SwaggerEndpoint($"/swagger/{description.GroupName}/swagger.json", 
+                    options.SwaggerEndpoint($"/swagger/{description.GroupName}/swagger.json",
                                             description.GroupName.ToUpperInvariant());
-                }   
-           // Ordena nativamente por método HTTP (DELETE, GET, PATCH, POST, PUT) sem quebrar a página
-            options.InjectJavascript("/swagger-custom.js"); // <-- Carrega o seu arquivo JS
+                }
 
-                options.RoutePrefix = ""; // Faz o Swagger abrir direto em http://localhost:5000
+                options.InjectJavascript("/swagger-custom.js");
+                options.RoutePrefix = "";
             });
 
             app.UseEndpoints(endpoints =>
@@ -165,6 +140,5 @@ namespace SmartSchool.WebAPI
                 endpoints.MapControllers();
             });
         }
-
     }
 }

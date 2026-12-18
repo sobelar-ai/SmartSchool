@@ -65,7 +65,7 @@
                       <th scope="row">{{ disc.id }}</th>
                       <td>{{ disc.nome }}</td>
                       <td>
-                        <button type="button" (click)="alunosDisciplina(disc.id)" class="btn btn-sm btn-outline-primary">
+                        <button type="button" (click)="alunosDisciplina(disc)" class="btn btn-sm btn-outline-primary">
                           alunos
                         </button>
                       </td>
@@ -94,6 +94,57 @@
             </button>
           </div>
         </form>
+      </div>
+    </div>
+  }
+
+  <!-- Modal de Alunos da Disciplina -->
+  @if (modalAlunosAberto()) {
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0, 0, 0, 0.5);" (click)="fecharModalAlunos()">
+      <div class="modal-dialog modal-lg modal-dialog-centered" (click)="$event.stopPropagation()">
+        <div class="modal-content shadow">
+          <div class="modal-header">
+            <h5 class="modal-title">Alunos - {{ disciplinaSelecionada() }}</h5>
+            <button type="button" class="btn-close" aria-label="Fechar" (click)="fecharModalAlunos()"></button>
+          </div>
+          <div class="modal-body">
+            @if (alunos().length > 0) {
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Nome</th>
+                    <th scope="col">Telefone</th>
+                    <th scope="col">Opções</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (aluno of alunos(); track aluno.id) {
+                    <tr style="cursor: pointer;" (click)="irParaAluno(aluno.id)">
+                      <th scope="row">{{ aluno.id }}</th>
+                      <td>{{ aluno.nome }} {{ aluno.sobrenome }}</td>
+                      <td>{{ aluno.telefone }}</td>
+                      <td>
+                        <button type="button" class="btn btn-sm btn-outline-primary" (click)="irParaAluno(aluno.id); $event.stopPropagation()">
+                          Detalhes
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            } @else {
+              <p class="text-center text-muted my-3">
+                Nenhum aluno matriculado nesta disciplina.
+              </p>
+            }
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" (click)="fecharModalAlunos()">
+              Fechar
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   }

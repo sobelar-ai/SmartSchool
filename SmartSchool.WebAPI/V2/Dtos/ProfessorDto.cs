@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace SmartSchool.WebAPI.V2.Dtos
 {
@@ -15,6 +16,7 @@ namespace SmartSchool.WebAPI.V2.Dtos
         public DateTime DataIni { get; set; } = DateTime.Now;
         public DateTime? DataFim { get; set; } = null;
         public bool Ativo { get; set; } = true;
+        public IEnumerable<DisciplinaDto> Disciplinas { get; set; }
 
     }
 }
